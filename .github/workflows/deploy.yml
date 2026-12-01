@@ -39,5 +39,5 @@ jobs:
           port: ${{ secrets.FTP_PORT }}
           protocol: ftp
           local-dir: ./dist/
-          server-dir: /htdocs/
+          server-dir: uat.likesyou.org/htdocs/
           timeout: 180000
