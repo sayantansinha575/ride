@@ -1,0 +1,42 @@
+{
+  "short_name": "Vegam",
+  "name": "Vegam - వేగం | Mobility Platform",
+  "description": "Bike Taxi, Auto, Cab, Home Shifting, Parcel Delivery, Labour Help — all in one app",
+  "icons": [
+    {
+      "src": "logo192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "logo512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#FF6B00",
+  "background_color": "#0d0d0d",
+  "categories": ["travel", "navigation", "lifestyle"],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Book a Ride",
+      "short_name": "Book",
+      "description": "Quick book a ride",
+      "url": "/booking",
+      "icons": [{ "src": "logo192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "My Rides",
+      "short_name": "Rides",
+      "description": "View ride history",
+      "url": "/history",
+      "icons": [{ "src": "logo192.png", "sizes": "192x192" }]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Tatito Ride",
+  "description": "Multi-service transportation and travel booking platform with Customer Website, Captain Portal, Admin Console, and Mobile Experiences.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

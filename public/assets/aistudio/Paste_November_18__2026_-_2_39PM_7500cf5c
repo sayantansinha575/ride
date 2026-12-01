@@ -1,0 +1,2525 @@
+# TATITO RIDE — COMPLETE PROJECT ANALYSIS & IMPLEMENTATION ROADMAP
+
+## Instructions for Google AI Studio
+
+**Project:** Tatito Ride  
+**Reference platform:** MakeMyTrip-style booking experience  
+**Current stage:** Incomplete project with partially implemented features  
+**Implementation approach:** Frontend first, mock data only, no backend integration  
+**Final objective:** A complete, professional, production-style frontend that can be tested and approved before backend development begins.
+
+---
+
+# 1. PROJECT OVERVIEW
+
+Tatito Ride is a multi-platform ride-booking and transportation service platform.
+
+The existing project contains several applications:
+
+1. Customer website
+2. Admin dashboard
+3. Customer mobile application
+4. Captain/driver mobile application
+5. Backend application
+6. Documentation
+
+Some features are already implemented, some are partially implemented, and others are missing or incomplete.
+
+The objective is NOT to create a completely new project from scratch.
+
+The objective is to:
+
+- Understand the existing codebase.
+- Preserve working functionality.
+- Identify incomplete and missing features.
+- Fix existing implementation problems.
+- Improve the overall UI/UX.
+- Implement the complete frontend experience.
+- Use realistic mock data for every feature.
+- Make all frontend interactions functional.
+- Avoid backend integration during this phase.
+- Wait for explicit client approval before beginning backend development.
+
+The final product should feel like a professionally designed transportation and travel-booking platform, not an automatically generated template.
+
+---
+
+# 2. MOST IMPORTANT IMPLEMENTATION RULES
+
+Follow these rules throughout the entire project.
+
+## Rule 1: Analyze Before Modifying
+
+Before writing or modifying code:
+
+1. Inspect the complete project structure.
+2. Understand the existing application architecture.
+3. Identify the technologies and dependencies.
+4. Inspect all existing routes.
+5. Inspect all existing pages and components.
+6. Identify reusable components.
+7. Identify duplicate implementations.
+8. Identify unfinished screens.
+9. Identify broken interactions.
+10. Identify existing functionality that must be preserved.
+
+Do not immediately start replacing files.
+
+First understand how the existing project works.
+
+## Rule 2: Do Not Destroy Existing Functionality
+
+- Do not delete working features just because their implementation looks different.
+- Do not replace the complete architecture unnecessarily.
+- Reuse existing components wherever appropriate.
+- Refactor duplicate components carefully.
+- Preserve existing routes unless there is a strong reason to change them.
+- Maintain compatibility with the existing project structure.
+- Do not introduce unnecessary dependencies.
+
+## Rule 3: Frontend Only During This Phase
+
+This is extremely important.
+
+**Do not implement or connect any backend functionality during this phase.**
+
+Do not:
+
+- Connect MongoDB.
+- Connect APIs.
+- Implement new backend endpoints.
+- Implement real authentication.
+- Connect payment gateways.
+- Connect Firebase.
+- Connect Razorpay.
+- Connect Stripe.
+- Connect real-time Socket.IO functionality.
+- Send real emails or SMS.
+- Upload files to Cloudinary.
+- Require API keys.
+- Require environment variables for backend services.
+
+Everything must work using frontend mock data.
+
+## Rule 4: Realistic Mock Data
+
+Create realistic mock data for all application modules.
+
+For example:
+
+- Customers
+- Captains
+- Vehicles
+- Locations
+- Ride categories
+- Bookings
+- Payments
+- Transactions
+- Wallet balances
+- Ratings
+- Reviews
+- Notifications
+- Support tickets
+- Documents
+- Earnings
+- Payouts
+- Service zones
+- Pricing
+- Offers
+- Reports
+
+Mock data must be structured consistently.
+
+Do not randomly generate unrelated information every time a component renders.
+
+Use centralized mock-data files and predictable IDs.
+
+## Rule 5: Every Visible Interaction Must Work
+
+Do not create buttons that do nothing.
+
+Every visible action should have a functional frontend implementation.
+
+Examples:
+
+- Search should return results.
+- Filters should filter records.
+- Sorting should work.
+- Tabs should switch content.
+- Forms should validate.
+- Forms should submit.
+- Booking should update the booking state.
+- Cancel booking should update the status.
+- Notifications should open relevant content.
+- Wallet transactions should display correctly.
+- Dashboard cards should navigate to their relevant pages.
+- Tables should support search and filtering.
+- Modals should open and close.
+- Pagination should work.
+- Profile forms should save changes locally.
+- Settings should update the interface.
+- Empty states should be handled properly.
+
+Use local state, Context, Zustand, or the existing state-management solution.
+
+Use localStorage or AsyncStorage where persistence is useful.
+
+---
+
+# 3. EXISTING PROJECT STRUCTURE
+
+The existing archive contains the following main applications:
+
+```text
+tatito-ride-main/
+│
+├── website/
+│   ├── src/
+│   │   ├── pages/
+│   │   │   ├── customer/
+│   │   │   ├── captain/
+│   │   │   └── auth/
+│   │   ├── components/
+│   │   ├── context/
+│   │   ├── services/
+│   │   └── ...
+│   └── ...
+│
+├── admin/
+│   ├── src/
+│   │   ├── pages/
+│   │   ├── components/
+│   │   └── ...
+│   └── ...
+│
+├── app-customer/
+│   ├── src/
+│   └── ...
+│
+├── app-captain/
+│   ├── src/
+│   └── ...
+│
+├── backend/
+│   └── ...
+│
+└── docs/
+    └── ...
+```
+
+The existing project uses technologies including:
+
+- React
+- React Router
+- React Native
+- React Navigation
+- Axios
+- Express
+- MongoDB/Mongoose
+- Socket.IO
+- JWT
+- Firebase Admin
+- Cloudinary
+- Razorpay
+- Stripe
+- Nodemailer
+- Recharts
+
+Inspect the actual package files before changing dependencies or architecture.
+
+The backend exists in the repository, but it must remain unused during the frontend-only implementation phase.
+
+---
+
+# 4. CURRENT IMPLEMENTATION AUDIT
+
+Based on the initial project inspection, the following areas require attention.
+
+## 4.1 Customer Website
+
+Existing customer-facing functionality includes:
+
+- Homepage
+- Services
+- Booking
+- Customer dashboard
+- Ride history
+- Wallet
+- Ride tracking
+- Support
+
+Review each page individually.
+
+Check whether the complete user journey works from discovering a service to completing a booking.
+
+## 4.2 Captain Website
+
+Existing captain-facing functionality includes:
+
+- Captain onboarding
+- Captain dashboard
+- Ride jobs
+- Earnings
+- Documents
+- Profile
+
+Review onboarding, document submission, availability, ride acceptance, ride completion, and earnings.
+
+## 4.3 Admin Dashboard
+
+Existing admin sections include:
+
+- Dashboard
+- Customers
+- Captains
+- Rides
+- Services
+- Zones
+- Payments
+- Revenue
+- Payouts
+- Support
+- CMS
+- Settings
+
+These sections need a consistent admin experience with working filters, tables, details, actions, and mock analytics.
+
+## 4.4 Customer Mobile App
+
+Existing customer mobile navigation includes:
+
+- Home
+- Rides
+- Wallet
+- Profile
+
+Existing stack screens include:
+
+- Booking
+- Tracking
+- Services
+- Support
+- Chat
+
+Review all screens and make sure the complete booking journey works.
+
+## 4.5 Captain Mobile App
+
+Existing captain mobile navigation includes:
+
+- Home
+- Rides
+- Earnings
+- Documents
+- Profile
+
+Existing stack screens include:
+
+- Active Ride
+- Support
+
+Review the captain's complete workflow from availability to accepting and completing a ride.
+
+## 4.6 Existing Technical Problems to Investigate
+
+The initial inspection identified several potential consistency problems:
+
+- VEGAM branding and storage keys still exist in some places.
+- Duplicate page implementations exist.
+- Some page files may be unused.
+- API URLs are not consistently configured.
+- Authentication contexts and token handling need review.
+- Some interactions use browser alerts or placeholder actions.
+- Styling is inconsistent across applications.
+- Some interfaces rely heavily on dark surfaces, emojis, and inline styles.
+- The customer booking journey is not sufficiently unified.
+
+Investigate each issue before modifying it.
+
+Do not assume every duplicate or legacy reference is safe to delete.
+
+---
+
+# 5. PRODUCT VISION — MAKE MY TRIP-STYLE EXPERIENCE
+
+Tatito Ride should provide a complete booking experience inspired by the usability and feature organization of established travel-booking platforms such as MakeMyTrip.
+
+This does not mean copying MakeMyTrip's branding or exact design.
+
+Build a distinct Tatito Ride identity while using comparable product functionality and booking patterns.
+
+The platform should support transportation and travel-related services that are relevant to Tatito Ride.
+
+Potential service categories include:
+
+1. Local rides
+2. Outstation rides
+3. Airport transfers
+4. Hourly rentals
+5. One-way trips
+6. Round trips
+7. Scheduled rides
+8. Bike rides, if supported by the existing business model
+9. Car rentals, if supported
+10. Other transportation services supported by the existing product
+
+Do not invent business capabilities that are not supported by the existing product requirements.
+
+Where a business decision is unknown, implement a configurable mock-data structure and clearly document the assumption.
+
+---
+
+# 6. CUSTOMER WEBSITE — REQUIRED FEATURES
+
+## 6.1 Homepage
+
+Redesign the homepage to feel like a real transportation-booking platform.
+
+Required sections:
+
+### Header
+
+- Tatito Ride logo
+- Home
+- Services
+- Offers
+- My Bookings
+- Help
+- Login
+- Sign Up
+- User profile when logged in
+
+### Hero Section
+
+The hero section should clearly communicate the platform's primary purpose.
+
+Include:
+
+- Main heading
+- Short description
+- Location search or booking widget
+- Service selection
+- Primary booking action
+- Supporting visual
+
+Avoid generic AI-generated gradients and meaningless decorative content.
+
+### Booking Search Widget
+
+The booking widget should support service-specific fields.
+
+For example:
+
+**Local Ride**
+
+- Pickup location
+- Drop location
+- Pickup date
+- Pickup time
+- Passenger count
+- Ride category
+
+**Outstation**
+
+- From
+- To
+- One-way or round trip
+- Departure date
+- Return date when applicable
+- Passenger count
+- Vehicle category
+
+**Airport Transfer**
+
+- Pickup or drop-off selection
+- Airport
+- Pickup location
+- Flight details where applicable
+- Date and time
+- Passenger count
+
+**Hourly Rental**
+
+- Pickup location
+- Date
+- Start time
+- Duration
+- Vehicle category
+
+Changing the service category must update the booking form.
+
+### Additional Homepage Sections
+
+- Popular destinations
+- Popular services
+- Available vehicle categories
+- How Tatito Ride works
+- Why choose Tatito Ride
+- Offers and discounts
+- Customer testimonials
+- Frequently asked questions
+- Safety information
+- Footer
+
+All content should use realistic mock data.
+
+## 6.2 Search Results Page
+
+Create a proper search-results experience.
+
+Display:
+
+- Search summary
+- Pickup and drop locations
+- Journey date and time
+- Passenger count
+- Available vehicle categories
+- Estimated distance
+- Estimated duration
+- Estimated fare
+- Vehicle details
+- Included services
+- Cancellation policy
+- Availability status
+
+Add filters:
+
+- Vehicle type
+- Price range
+- Passenger capacity
+- AC/non-AC
+- Ratings
+- Availability
+- Service type
+
+Add sorting:
+
+- Recommended
+- Lowest price
+- Highest rating
+- Fastest pickup
+
+Each vehicle result should have a details action and a booking action.
+
+Filters and sorting must work with mock data.
+
+## 6.3 Vehicle Details Page
+
+Include:
+
+- Vehicle images
+- Vehicle name
+- Vehicle category
+- Passenger capacity
+- Luggage capacity
+- AC information
+- Estimated price
+- Included distance
+- Additional kilometre charges
+- Driver information where appropriate
+- Cancellation policy
+- Terms and conditions
+- Reviews
+- Booking action
+
+## 6.4 Complete Booking Journey
+
+Implement a proper multi-step booking experience.
+
+### Step 1: Search
+
+Customer selects:
+
+- Service
+- Pickup
+- Destination
+- Date
+- Time
+- Passenger count
+- Vehicle category
+
+### Step 2: Select Vehicle
+
+Customer views available options and selects a vehicle.
+
+### Step 3: Trip Details
+
+Collect:
+
+- Customer name
+- Phone number
+- Email
+- Pickup instructions
+- Additional notes
+- Passenger details if required
+
+### Step 4: Price Breakdown
+
+Display:
+
+- Base fare
+- Distance charge
+- Time charge
+- Additional charges
+- Taxes
+- Discount
+- Final payable amount
+
+Use a configurable mock pricing calculation.
+
+Do not display arbitrary amounts unrelated to the selected service.
+
+### Step 5: Coupon Application
+
+Allow customers to:
+
+- View available offers
+- Enter coupon codes
+- Apply valid coupons
+- Remove applied coupons
+- See discount calculations
+- Handle invalid and expired coupons
+
+### Step 6: Payment Selection
+
+For the frontend-only phase, simulate payment methods:
+
+- Cash
+- UPI
+- Card
+- Wallet
+
+Do not connect a real payment gateway.
+
+Show a simulated payment success or failure state.
+
+### Step 7: Booking Confirmation
+
+After successful mock payment or the appropriate cash-booking flow:
+
+- Generate a mock booking ID.
+- Display booking confirmation.
+- Display journey information.
+- Display fare information.
+- Display selected vehicle.
+- Display pickup and destination.
+- Display payment status.
+- Provide navigation to My Bookings.
+
+### Step 8: Booking Details
+
+The customer should be able to open the booking and view all relevant information.
+
+---
+
+# 7. CUSTOMER DASHBOARD
+
+Create a professional customer dashboard.
+
+## 7.1 Overview
+
+Display:
+
+- Total rides
+- Upcoming rides
+- Completed rides
+- Cancelled rides
+- Wallet balance
+- Recent activity
+- Upcoming booking
+
+## 7.2 My Bookings
+
+Provide booking tabs:
+
+- All
+- Upcoming
+- Ongoing
+- Completed
+- Cancelled
+
+Each booking should show:
+
+- Booking ID
+- Booking date
+- Pickup
+- Destination
+- Vehicle
+- Captain
+- Fare
+- Payment status
+- Booking status
+
+Available actions should depend on booking status.
+
+For example:
+
+- View details
+- Track ride
+- Cancel booking
+- Download invoice
+- Contact support
+- Book again
+- Rate ride
+
+## 7.3 Ride Tracking
+
+Create a mock tracking experience.
+
+Display:
+
+- Pickup location
+- Destination
+- Driver details
+- Vehicle details
+- Driver rating
+- Estimated arrival
+- Ride status
+- Contact driver action
+- Route visualization
+
+Use a map integration only if already available and suitable for a frontend-only mock experience. Otherwise, use a clearly labelled mock map or route visualization.
+
+Do not pretend that a mock map is receiving live GPS data.
+
+## 7.4 Wallet
+
+Display:
+
+- Available balance
+- Transaction history
+- Credit transactions
+- Debit transactions
+- Refunds
+- Wallet usage
+
+Provide mock actions for:
+
+- Add money
+- View transaction details
+- Apply wallet balance during checkout
+
+## 7.5 Profile
+
+Allow users to update:
+
+- Name
+- Email
+- Phone
+- Profile image
+- Saved addresses
+- Emergency contact
+- Preferences
+
+Save changes locally.
+
+## 7.6 Notifications
+
+Create a notification center.
+
+Include:
+
+- Booking confirmation
+- Ride status updates
+- Payment updates
+- Offers
+- Refund updates
+- Support updates
+
+Allow notifications to be marked as read.
+
+## 7.7 Reviews and Ratings
+
+Allow customers to:
+
+- Rate completed rides
+- Add written feedback
+- View previous reviews
+
+Do not allow reviews for rides that are not completed.
+
+## 7.8 Support
+
+Create:
+
+- Help center
+- FAQ
+- Support ticket creation
+- Ticket history
+- Ticket details
+- Mock chat interface
+
+---
+
+# 8. CAPTAIN WEBSITE — REQUIRED FEATURES
+
+The captain platform should support the complete driver journey.
+
+## 8.1 Captain Registration
+
+Create a multi-step onboarding process.
+
+Collect:
+
+- Personal information
+- Contact information
+- Address
+- Profile photo
+- Driving licence
+- Vehicle information
+- Vehicle registration
+- Insurance details
+- Other required documents
+
+Show validation and document status.
+
+Use mock submission and mock verification.
+
+## 8.2 Captain Dashboard
+
+Display:
+
+- Online/offline status
+- Today's rides
+- Completed rides
+- Pending rides
+- Total earnings
+- Pending payouts
+- Rating
+- Performance metrics
+
+## 8.3 Availability
+
+Allow the captain to:
+
+- Go online
+- Go offline
+- View available jobs
+- Set mock availability preferences
+
+## 8.4 Ride Requests
+
+Display:
+
+- Booking ID
+- Pickup
+- Destination
+- Estimated distance
+- Estimated duration
+- Fare
+- Passenger information
+- Requested time
+
+Allow:
+
+- Accept
+- Reject
+- View details
+
+Update the mock booking state after accepting or rejecting.
+
+## 8.5 Active Ride
+
+Create a complete ride workflow:
+
+1. Ride accepted
+2. Navigate to pickup
+3. Arrived at pickup
+4. Start ride
+5. Ride in progress
+6. Reached destination
+7. Complete ride
+
+Each status transition must be validated.
+
+Prevent invalid transitions.
+
+## 8.6 Earnings
+
+Display:
+
+- Today's earnings
+- Weekly earnings
+- Monthly earnings
+- Completed rides
+- Commission
+- Bonuses
+- Deductions
+- Net earnings
+
+Include charts and transaction history using mock data.
+
+## 8.7 Payouts
+
+Display:
+
+- Available balance
+- Pending payouts
+- Completed payouts
+- Payout history
+- Bank account information
+
+Simulate payout requests locally.
+
+## 8.8 Documents
+
+Allow captains to:
+
+- Upload mock document files
+- View documents
+- Replace documents
+- Check verification status
+- View rejection reasons
+
+Possible statuses:
+
+- Pending
+- Approved
+- Rejected
+- Expired
+
+## 8.9 Captain Profile
+
+Include:
+
+- Personal information
+- Vehicle information
+- Documents
+- Bank details
+- Preferences
+- Password/security UI
+
+## 8.10 Captain Support
+
+Provide:
+
+- Help center
+- Support tickets
+- Ticket details
+- Mock chat
+
+---
+
+# 9. ADMIN DASHBOARD — REQUIRED FEATURES
+
+The admin dashboard should provide centralized platform management.
+
+Use a consistent professional admin layout.
+
+## 9.1 Admin Layout
+
+Include:
+
+- Sidebar navigation
+- Top navigation
+- Search
+- Notifications
+- Profile menu
+- Breadcrumbs
+- Responsive layout
+
+Avoid unnecessary decorative dashboard cards.
+
+Prioritize useful operational information.
+
+## 9.2 Dashboard Overview
+
+Display:
+
+- Total customers
+- Total captains
+- Total bookings
+- Active rides
+- Completed rides
+- Cancelled rides
+- Total revenue
+- Commission
+- Pending payouts
+- Support tickets
+
+Add:
+
+- Booking trends
+- Revenue trends
+- Ride status distribution
+- Recent bookings
+- Recent registrations
+- Pending approvals
+
+Use consistent mock datasets so dashboard values match the underlying tables.
+
+## 9.3 Customer Management
+
+Features:
+
+- Customer listing
+- Search
+- Filters
+- Sorting
+- Pagination
+- Customer details
+- Booking history
+- Wallet information
+- Payment history
+- Support history
+- Account status
+- Activate/deactivate mock actions
+
+## 9.4 Captain Management
+
+Features:
+
+- Captain listing
+- Search
+- Filters
+- Verification status
+- Document review
+- Captain profile
+- Vehicle details
+- Ride history
+- Earnings history
+- Ratings
+- Account status
+- Approve/reject actions
+
+## 9.5 Ride Management
+
+Features:
+
+- All rides
+- Upcoming rides
+- Active rides
+- Completed rides
+- Cancelled rides
+- Booking details
+- Customer details
+- Captain details
+- Fare breakdown
+- Payment status
+- Cancellation reason
+- Status management
+
+## 9.6 Service Management
+
+Allow administrators to manage mock service categories.
+
+Examples:
+
+- Local rides
+- Outstation
+- Airport transfers
+- Hourly rentals
+
+Actions:
+
+- Add service
+- Edit service
+- Enable/disable service
+- Configure descriptions
+- Configure booking fields
+- Configure vehicle availability
+
+## 9.7 Vehicle Management
+
+Add a vehicle management section if it does not already exist.
+
+Features:
+
+- Vehicle listing
+- Vehicle categories
+- Vehicle details
+- Capacity
+- Luggage information
+- AC information
+- Vehicle images
+- Pricing configuration
+- Active/inactive status
+
+## 9.8 Zone Management
+
+Features:
+
+- Service zones
+- City
+- Area
+- Pickup availability
+- Drop availability
+- Zone pricing
+- Zone status
+
+Use mock locations and zone data.
+
+## 9.9 Pricing Management
+
+Create configurable mock pricing rules.
+
+Support:
+
+- Base fare
+- Per-kilometre charge
+- Per-hour charge
+- Minimum fare
+- Waiting charges
+- Night charges
+- Airport charges
+- Additional charges
+- Commission
+- Taxes
+
+Pricing should depend on service and vehicle category.
+
+Do not hardcode unrelated prices in multiple pages.
+
+## 9.10 Coupon and Offer Management
+
+Add:
+
+- Coupon listing
+- Coupon creation
+- Coupon editing
+- Coupon deletion
+- Percentage discount
+- Fixed discount
+- Minimum booking amount
+- Maximum discount
+- Validity dates
+- Usage limits
+- Eligible service categories
+- Active/inactive status
+
+## 9.11 Payments
+
+Display:
+
+- Payment listing
+- Booking reference
+- Customer
+- Amount
+- Payment method
+- Payment status
+- Transaction reference
+- Date
+
+Support mock states:
+
+- Pending
+- Successful
+- Failed
+- Refunded
+
+## 9.12 Revenue and Reports
+
+Provide:
+
+- Daily revenue
+- Weekly revenue
+- Monthly revenue
+- Commission reports
+- Service-wise revenue
+- Vehicle-wise revenue
+- Booking trends
+- Cancellation trends
+- Captain earnings
+
+Add date filters and export-to-CSV functionality using frontend data.
+
+## 9.13 Payout Management
+
+Display:
+
+- Captain
+- Earnings
+- Commission
+- Net payable
+- Requested payout
+- Payout status
+
+Allow mock approval and rejection.
+
+## 9.14 Support Management
+
+Features:
+
+- Ticket listing
+- Ticket status
+- Priority
+- Customer/captain information
+- Ticket details
+- Reply interface
+- Assignment
+- Resolution status
+
+## 9.15 CMS Management
+
+Manage mock content:
+
+- Homepage banners
+- Homepage sections
+- FAQs
+- Terms and conditions
+- Privacy policy
+- Cancellation policy
+- About page
+- Contact information
+
+## 9.16 Admin Settings
+
+Include:
+
+- General settings
+- Platform branding
+- Contact information
+- Currency
+- Timezone
+- Notification preferences
+- Booking configuration
+- Mock payment settings
+- Pricing defaults
+
+Changes should update the frontend mock configuration.
+
+---
+
+# 10. CUSTOMER MOBILE APPLICATION
+
+Do not create an unrelated mobile experience.
+
+The mobile app should follow the same business rules and visual identity as the customer website.
+
+## Required Screens
+
+### Authentication
+
+- Welcome
+- Login
+- Registration
+- Forgot password
+- OTP verification mock screen
+
+### Main Navigation
+
+- Home
+- Rides
+- Wallet
+- Profile
+
+### Booking
+
+- Service selection
+- Pickup selection
+- Destination selection
+- Date and time
+- Passenger selection
+- Vehicle selection
+- Fare breakdown
+- Coupon
+- Payment simulation
+- Booking confirmation
+
+### Rides
+
+- All bookings
+- Upcoming
+- Ongoing
+- Completed
+- Cancelled
+- Booking details
+- Tracking
+- Cancellation
+
+### Wallet
+
+- Balance
+- Transactions
+- Add money simulation
+
+### Profile
+
+- Personal information
+- Saved addresses
+- Emergency contacts
+- Preferences
+- Settings
+
+### Additional Screens
+
+- Notifications
+- Support
+- FAQ
+- Chat
+- Reviews
+- Invoice
+
+Ensure navigation works correctly.
+
+Use the existing React Native architecture and navigation library.
+
+---
+
+# 11. CAPTAIN MOBILE APPLICATION
+
+The captain app should be optimized for daily operational use.
+
+## Required Screens
+
+### Authentication and Onboarding
+
+- Login
+- Registration
+- Profile setup
+- Vehicle details
+- Document upload
+- Verification status
+
+### Main Navigation
+
+- Home
+- Rides
+- Earnings
+- Documents
+- Profile
+
+### Home
+
+Display:
+
+- Online/offline switch
+- Earnings summary
+- Today's rides
+- Ride requests
+- Performance
+
+### Ride Requests
+
+- Request details
+- Accept
+- Reject
+- Pickup information
+- Destination
+- Estimated fare
+
+### Active Ride
+
+- Navigate to pickup
+- Arrived
+- Start ride
+- Complete ride
+- Ride details
+
+### Earnings
+
+- Daily
+- Weekly
+- Monthly
+- Commission
+- Bonuses
+- Payouts
+
+### Documents
+
+- Document list
+- Upload
+- Replace
+- Verification status
+
+### Profile
+
+- Personal details
+- Vehicle details
+- Bank details
+- Settings
+- Support
+
+---
+
+# 12. UI/UX REDESIGN — REMOVE THE AI-GENERATED LOOK
+
+This is one of the highest-priority tasks.
+
+The current interface needs a consistent visual identity and a more mature product design.
+
+Do not simply change colors.
+
+Redesign the visual system and the page layouts.
+
+## 12.1 Design Direction
+
+Create a modern transportation and travel-booking interface.
+
+The design should feel:
+
+- Professional
+- Trustworthy
+- Clean
+- Premium
+- Practical
+- Easy to navigate
+- Consistent
+- Responsive
+
+Use established booking-platform design patterns as inspiration, without copying another brand.
+
+## 12.2 Avoid These Design Problems
+
+Do not use:
+
+- Excessive gradients
+- Random decorative blobs
+- Too many floating cards
+- Too many rounded containers
+- Excessive emojis
+- Random icons
+- Huge empty hero sections
+- Unnecessary animations
+- Repeated identical cards
+- Excessive shadows
+- Inconsistent spacing
+- Random colors on every section
+- Large headings everywhere
+- Generic AI-generated marketing copy
+- Decorative dashboard metrics without meaning
+- Unnecessary glassmorphism
+- Inconsistent button styles
+
+## 12.3 Design System
+
+Create centralized design tokens.
+
+Define:
+
+- Primary color
+- Secondary color
+- Accent color
+- Background colors
+- Surface colors
+- Text colors
+- Border colors
+- Success color
+- Warning color
+- Error color
+- Typography
+- Font sizes
+- Font weights
+- Spacing
+- Border radius
+- Shadows
+- Button sizes
+- Input heights
+- Container widths
+
+Use a consistent typography system.
+
+Use a suitable professional font available to the project.
+
+Do not introduce different fonts on different pages without a reason.
+
+## 12.4 Components
+
+Create reusable components such as:
+
+- Button
+- Input
+- Select
+- Date picker
+- Time picker
+- Search field
+- Modal
+- Drawer
+- Dropdown
+- Tabs
+- Badge
+- Tooltip
+- Pagination
+- Table
+- Data card
+- Empty state
+- Loading state
+- Error state
+- Confirmation dialog
+- Toast notification
+- Booking card
+- Vehicle card
+- Price breakdown
+- Status indicator
+- Profile avatar
+- Breadcrumb
+
+## 12.5 Icons
+
+Use a consistent icon library.
+
+Prefer meaningful icons over emojis.
+
+Do not mix unrelated icon styles.
+
+## 12.6 Responsive Design
+
+All website pages must work on:
+
+- Desktop
+- Laptop
+- Tablet
+- Mobile
+
+Admin pages must also be responsive.
+
+Mobile applications must use mobile-native layouts and interactions.
+
+Do not simply shrink desktop layouts to fit mobile.
+
+## 12.7 Realistic Content
+
+Use meaningful text.
+
+For example, instead of:
+
+"Your journey starts here. Experience the future of mobility."
+
+Use practical content such as:
+
+"Book a ride for your next journey."
+
+Avoid repetitive AI-generated marketing phrases.
+
+---
+
+# 13. MOCK DATA ARCHITECTURE
+
+Create a centralized mock-data architecture.
+
+Suggested structure:
+
+```text
+src/
+├── mock/
+│   ├── customers.ts
+│   ├── captains.ts
+│   ├── vehicles.ts
+│   ├── services.ts
+│   ├── locations.ts
+│   ├── bookings.ts
+│   ├── payments.ts
+│   ├── transactions.ts
+│   ├── coupons.ts
+│   ├── notifications.ts
+│   ├── support.ts
+│   ├── reviews.ts
+│   ├── payouts.ts
+│   ├── pricing.ts
+│   └── index.ts
+│
+├── services/
+│   └── mock/
+│       ├── auth.service.ts
+│       ├── booking.service.ts
+│       ├── payment.service.ts
+│       ├── customer.service.ts
+│       ├── captain.service.ts
+│       ├── wallet.service.ts
+│       ├── notification.service.ts
+│       ├── support.service.ts
+│       └── admin.service.ts
+│
+├── store/
+│   ├── auth.store.ts
+│   ├── booking.store.ts
+│   ├── customer.store.ts
+│   ├── captain.store.ts
+│   └── notification.store.ts
+│
+└── ...
+```
+
+Adapt this structure to the existing architecture instead of blindly creating duplicate folders.
+
+## 13.1 Mock Data Requirements
+
+Every mock entity should have a stable identifier.
+
+Example booking:
+
+```ts
+interface Booking {
+  id: string;
+  bookingCode: string;
+  customerId: string;
+  captainId?: string;
+  vehicleId?: string;
+
+  serviceType: string;
+
+  pickup: {
+    address: string;
+    latitude?: number;
+    longitude?: number;
+  };
+
+  destination: {
+    address: string;
+    latitude?: number;
+    longitude?: number;
+  };
+
+  pickupDate: string;
+  pickupTime: string;
+
+  distance?: number;
+  estimatedDuration?: number;
+
+  fare: {
+    baseFare: number;
+    distanceCharge: number;
+    additionalCharges: number;
+    discount: number;
+    tax: number;
+    total: number;
+  };
+
+  paymentMethod: string;
+  paymentStatus: string;
+  bookingStatus: string;
+
+  createdAt: string;
+  updatedAt: string;
+}
+```
+
+Create appropriate interfaces for all other entities.
+
+Use consistent relationships between IDs.
+
+For example:
+
+- A booking's customer ID must refer to an existing customer.
+- A booking's captain ID must refer to an existing captain.
+- A booking's vehicle ID must refer to an existing vehicle.
+- Payment records must refer to existing bookings.
+- Wallet transactions must refer to existing customers.
+- Reviews must refer to completed bookings.
+
+## 13.2 Mock Services
+
+Do not put all business logic directly inside React components.
+
+Create service functions.
+
+Example:
+
+```ts
+export async function getBookings() {
+  return mockBookings;
+}
+
+export async function getBookingById(id: string) {
+  return mockBookings.find(
+    (booking) => booking.id === id
+  );
+}
+
+export async function createBooking(payload: BookingInput) {
+  const booking = {
+    ...payload,
+    id: crypto.randomUUID(),
+    bookingCode: `TAT-${Date.now()}`,
+    bookingStatus: "confirmed",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+
+  return booking;
+}
+```
+
+This is illustrative code.
+
+Adapt it to the existing project's TypeScript/JavaScript setup and data structures.
+
+## 13.3 Persistence
+
+Use localStorage for website persistence.
+
+Use AsyncStorage for mobile application persistence.
+
+Persist important mock state:
+
+- Current user
+- Current role
+- Bookings
+- Wallet transactions
+- Profile changes
+- Notifications
+- Captain availability
+- Ride status
+- Admin configuration
+
+Add a reset-mock-data option for testing.
+
+Provide sensible initial mock data when the application starts.
+
+---
+
+# 14. MOCK AUTHENTICATION
+
+Implement frontend-only authentication.
+
+Provide demo accounts for testing.
+
+Example:
+
+| Role | Email | Password |
+|---|---|---|
+| Customer | customer@tatito.demo | demo123 |
+| Captain | captain@tatito.demo | demo123 |
+| Admin | admin@tatito.demo | demo123 |
+
+These are mock credentials, not real authentication credentials.
+
+Requirements:
+
+- Login
+- Logout
+- Registration simulation
+- Role-based navigation
+- Protected routes
+- Session persistence
+- Invalid login state
+- Validation messages
+- Demo account information
+
+Do not send credentials to a backend.
+
+Do not store real passwords.
+
+Do not claim this mock authentication is secure production authentication.
+
+---
+
+# 15. BOOKING BUSINESS LOGIC
+
+Implement a centralized frontend booking engine.
+
+The booking engine should manage:
+
+1. Service selection
+2. Search criteria
+3. Vehicle availability
+4. Vehicle selection
+5. Pricing
+6. Coupon calculation
+7. Payment simulation
+8. Booking creation
+9. Booking confirmation
+10. Booking cancellation
+11. Booking history
+12. Ride status updates
+
+Use predictable state transitions.
+
+Example booking states:
+
+```text
+draft
+pending_payment
+confirmed
+captain_assigned
+captain_arriving
+arrived
+in_progress
+completed
+cancelled
+payment_failed
+```
+
+Only allow valid transitions.
+
+For example:
+
+- A completed ride cannot be started again.
+- A cancelled ride cannot be completed.
+- A customer cannot rate an incomplete ride.
+- A captain cannot accept an already assigned ride.
+- A completed booking should not be cancellable.
+
+Add clear error messages for invalid actions.
+
+---
+
+# 16. PRICING ENGINE
+
+Create a reusable mock pricing engine.
+
+Pricing must be configurable.
+
+Example structure:
+
+```ts
+interface PricingRule {
+  serviceType: string;
+  vehicleCategory: string;
+  baseFare: number;
+  perKmRate: number;
+  perHourRate?: number;
+  minimumFare: number;
+  waitingCharge?: number;
+  nightCharge?: number;
+  airportCharge?: number;
+  taxPercentage: number;
+  commissionPercentage: number;
+}
+```
+
+Calculate:
+
+```text
+Subtotal
+= Base Fare
++ Distance Charges
++ Time Charges
++ Additional Charges
+
+Discount
+= Valid Coupon Discount
+
+Tax
+= Applicable Tax
+
+Final Total
+= Subtotal - Discount + Tax
+```
+
+Make the calculation transparent to the customer.
+
+Use the same pricing engine throughout the website and mobile apps.
+
+The admin mock pricing configuration should affect subsequent price calculations.
+
+---
+
+# 17. MOCK PAYMENT SYSTEM
+
+Create a simulated payment system.
+
+Payment methods:
+
+- Cash
+- UPI
+- Card
+- Wallet
+
+Payment states:
+
+- Pending
+- Processing
+- Successful
+- Failed
+- Refunded
+
+Provide:
+
+- Payment selection
+- Payment summary
+- Simulated processing
+- Success screen
+- Failure screen
+- Retry action
+- Transaction history
+- Refund simulation
+
+Do not connect Razorpay, Stripe, or any real gateway.
+
+---
+
+# 18. MOCK MAP AND LOCATION EXPERIENCE
+
+The frontend should demonstrate the booking and tracking experience without depending on a real backend.
+
+Use mock locations.
+
+Provide:
+
+- Searchable pickup locations
+- Searchable destination locations
+- Recent locations
+- Saved locations
+- Popular destinations
+- Mock distance
+- Mock journey duration
+- Mock route visualization
+
+If the project already includes a suitable map dependency, evaluate whether it can work without an API key.
+
+If not, implement a visually clear mock map component.
+
+Clearly distinguish mock route data from live location information.
+
+Do not claim to provide real GPS tracking.
+
+---
+
+# 19. ERROR, EMPTY AND LOADING STATES
+
+Every major screen should support:
+
+## Loading
+
+Show appropriate loading indicators while mock operations are running.
+
+## Empty
+
+Examples:
+
+- No bookings found.
+- No transactions available.
+- No notifications.
+- No support tickets.
+- No available vehicles.
+
+Provide relevant next actions.
+
+## Error
+
+Examples:
+
+- Invalid form data.
+- Invalid coupon.
+- Vehicle unavailable.
+- Payment failed.
+- Booking cancellation not allowed.
+- Invalid status transition.
+
+## Success
+
+Show meaningful confirmation messages after successful actions.
+
+Do not use browser alerts as the primary UI.
+
+Use consistent toast notifications, dialogs, and inline validation.
+
+---
+
+# 20. TESTING REQUIREMENTS
+
+Before declaring the frontend complete, test the entire platform.
+
+## 20.1 Customer Test Journey
+
+Test:
+
+1. Open homepage.
+2. Select service.
+3. Enter pickup.
+4. Enter destination.
+5. Select date and time.
+6. Search vehicles.
+7. Apply filters.
+8. Select a vehicle.
+9. Enter customer details.
+10. Apply coupon.
+11. Select payment method.
+12. Simulate payment.
+13. Confirm booking.
+14. Open booking details.
+15. Track the ride using mock states.
+16. Complete the ride using mock state transitions.
+17. Rate the ride.
+18. View the booking in history.
+
+## 20.2 Captain Test Journey
+
+Test:
+
+1. Login as captain.
+2. View dashboard.
+3. Go online.
+4. View ride requests.
+5. Accept a request.
+6. View ride details.
+7. Mark arrival.
+8. Start ride.
+9. Complete ride.
+10. Check earnings.
+11. Check payout history.
+12. Update profile.
+
+## 20.3 Admin Test Journey
+
+Test:
+
+1. Login as admin.
+2. View dashboard.
+3. Search customers.
+4. View customer details.
+5. Search captains.
+6. Approve a captain.
+7. View rides.
+8. Update permitted booking status.
+9. Edit pricing.
+10. Create coupon.
+11. View payments.
+12. Approve a payout.
+13. Respond to a support ticket.
+14. Update CMS content.
+15. Change settings.
+
+## 20.4 Mobile Test Journey
+
+Repeat the relevant customer and captain journeys in their respective mobile applications.
+
+Check:
+
+- Navigation
+- Keyboard handling
+- Forms
+- Validation
+- Scrolling
+- Modals
+- Loading states
+- Persistent state
+- Responsive layouts
+
+## 20.5 Technical Checks
+
+Run the appropriate existing project commands:
+
+- Dependency installation checks
+- Development server startup
+- TypeScript checks, where configured
+- ESLint, where configured
+- Production build
+- Route checks
+- Console error checks
+
+Do not claim a build or test passed unless it was actually executed successfully.
+
+---
+
+# 21. IMPLEMENTATION PHASES
+
+Implement the work in the following order.
+
+Do not attempt to modify every application simultaneously without validating each phase.
+
+## PHASE 0 — FULL CODEBASE ANALYSIS
+
+Objective: Understand the existing codebase.
+
+Tasks:
+
+- Inspect all folders.
+- Inspect package files.
+- Inspect route definitions.
+- Inspect all existing pages.
+- Inspect existing components.
+- Inspect state management.
+- Inspect existing mock data.
+- Inspect existing API service layers.
+- Identify duplicate files.
+- Identify incomplete features.
+- Identify broken functionality.
+- Identify UI inconsistencies.
+- Document dependencies between applications.
+
+Deliverable:
+
+`docs/PROJECT_AUDIT.md`
+
+Include:
+
+- Existing features
+- Partially implemented features
+- Missing features
+- Broken features
+- Duplicate implementations
+- Technical problems
+- Recommended implementation order
+
+Do not begin a large refactor until the audit is complete.
+
+## PHASE 1 — DESIGN SYSTEM AND ARCHITECTURE
+
+Objective: Establish a consistent foundation.
+
+Tasks:
+
+- Define visual design tokens.
+- Define typography.
+- Define spacing.
+- Define reusable components.
+- Establish shared UI patterns.
+- Establish mock-data architecture.
+- Establish mock-service architecture.
+- Establish local persistence.
+- Establish mock authentication.
+- Define booking state transitions.
+
+Deliverables:
+
+- Reusable design system
+- Centralized mock data
+- Mock services
+- Shared business rules
+- Consistent application layouts
+
+## PHASE 2 — CUSTOMER WEBSITE
+
+Objective: Complete the customer booking experience.
+
+Implement:
+
+- Homepage
+- Service selection
+- Search
+- Search results
+- Vehicle details
+- Booking flow
+- Fare calculation
+- Coupons
+- Payment simulation
+- Booking confirmation
+- Customer dashboard
+- Ride history
+- Ride tracking
+- Wallet
+- Profile
+- Notifications
+- Reviews
+- Support
+
+Test the complete customer journey before moving forward.
+
+## PHASE 3 — CAPTAIN WEBSITE
+
+Objective: Complete the captain workflow.
+
+Implement:
+
+- Registration
+- Onboarding
+- Documents
+- Dashboard
+- Availability
+- Ride requests
+- Ride acceptance
+- Active ride
+- Ride completion
+- Earnings
+- Payouts
+- Profile
+- Support
+
+Test the complete captain journey.
+
+## PHASE 4 — ADMIN DASHBOARD
+
+Objective: Complete platform administration.
+
+Implement:
+
+- Dashboard
+- Customers
+- Captains
+- Rides
+- Services
+- Vehicles
+- Zones
+- Pricing
+- Coupons
+- Payments
+- Revenue
+- Reports
+- Payouts
+- Support
+- CMS
+- Settings
+
+All admin operations must update the same mock-data system used by the frontend wherever applicable.
+
+## PHASE 5 — CUSTOMER MOBILE APPLICATION
+
+Objective: Bring the customer experience to mobile.
+
+Implement all required screens and navigation.
+
+Reuse the same business rules and mock-data definitions where technically possible.
+
+Do not introduce a second, inconsistent booking engine.
+
+## PHASE 6 — CAPTAIN MOBILE APPLICATION
+
+Objective: Complete the captain mobile experience.
+
+Implement:
+
+- Onboarding
+- Availability
+- Ride requests
+- Active ride
+- Ride completion
+- Earnings
+- Documents
+- Profile
+- Support
+
+Ensure the captain workflow remains consistent with the website.
+
+## PHASE 7 — INTEGRATION AND END-TO-END TESTING
+
+Objective: Validate the complete frontend system.
+
+Test:
+
+- Customer booking
+- Captain ride acceptance
+- Ride status transitions
+- Booking history
+- Payments
+- Wallet
+- Admin operations
+- Pricing changes
+- Coupon changes
+- Notifications
+- Support
+- Persistence
+- Mobile navigation
+- Responsive behavior
+
+Fix inconsistencies before requesting approval.
+
+## PHASE 8 — CLIENT REVIEW AND APPROVAL
+
+This phase is mandatory.
+
+Once all frontend applications are complete:
+
+1. Prepare a working frontend demo.
+2. Provide demo credentials.
+3. Provide a feature checklist.
+4. Document implemented features.
+5. Document any remaining limitations.
+6. Demonstrate the customer booking journey.
+7. Demonstrate the captain workflow.
+8. Demonstrate the admin dashboard.
+9. Demonstrate both mobile applications.
+10. Collect client feedback.
+
+Do not begin backend implementation until the client explicitly approves the frontend and business rules.
+
+---
+
+# 22. CLIENT APPROVAL GATE
+
+**STOP HERE AFTER FRONTEND COMPLETION.**
+
+The frontend phase must be considered complete only when:
+
+- All agreed screens exist.
+- Main interactions work.
+- Mock data is consistent.
+- Booking flow works.
+- Captain workflow works.
+- Admin operations work.
+- Mobile applications work.
+- UI/UX has been reviewed.
+- Known limitations are documented.
+- Client has tested the demo.
+
+After presenting the completed frontend, ask the client to review and approve:
+
+1. Website design
+2. Mobile application design
+3. Booking journey
+4. Service categories
+5. Pricing rules
+6. Cancellation rules
+7. Payment flow
+8. Customer features
+9. Captain features
+10. Admin features
+
+Do not silently assume business rules.
+
+Record client changes before proceeding.
+
+**Backend development is a separate phase and requires explicit client approval.**
+
+---
+
+# 23. FUTURE BACKEND PHASE — DO NOT IMPLEMENT NOW
+
+This section describes the future direction only.
+
+Do not execute these tasks during the current frontend-only phase.
+
+After client approval, the backend phase may include:
+
+- API architecture
+- Authentication
+- Role-based access control
+- Customer management
+- Captain management
+- Booking management
+- Vehicle management
+- Service management
+- Location management
+- Pricing engine
+- Coupon management
+- Payment gateway integration
+- Wallet
+- Refunds
+- Captain earnings
+- Payouts
+- Notifications
+- Real-time ride tracking
+- Socket.IO events
+- Document uploads
+- Support tickets
+- Reports
+- Admin configuration
+- Audit logs
+- Database migrations
+- Security
+- Rate limiting
+- Logging
+- Deployment
+
+The existing backend should be evaluated before deciding whether to extend, refactor, or replace any part of it.
+
+Do not create a new backend architecture without reviewing the existing backend implementation.
+
+---
+
+# 24. IMPORTANT DEVELOPMENT GUIDELINES FOR GOOGLE AI STUDIO
+
+Follow these instructions while implementing the project.
+
+## Code Quality
+
+- Write maintainable code.
+- Use reusable components.
+- Keep business logic separate from UI.
+- Use clear naming.
+- Avoid unnecessary abstractions.
+- Avoid duplicate implementations.
+- Follow the existing coding conventions where reasonable.
+- Keep TypeScript types accurate where TypeScript is used.
+- Avoid `any` unless genuinely necessary.
+- Handle errors properly.
+- Keep components reasonably sized.
+
+## Existing Architecture
+
+- Inspect before modifying.
+- Reuse working code.
+- Do not replace the entire project unnecessarily.
+- Do not break existing routes.
+- Do not remove dependencies without checking usage.
+- Do not introduce incompatible package versions.
+- Do not modify backend files during the frontend phase.
+
+## Mock Data
+
+- Use centralized mock data.
+- Use stable IDs.
+- Keep relationships consistent.
+- Use predictable values.
+- Persist important changes.
+- Support resetting the demo state.
+- Keep mock services separate from UI components.
+
+## UI/UX
+
+- Use a consistent design system.
+- Make all pages responsive.
+- Use meaningful icons.
+- Avoid unnecessary emojis.
+- Avoid generic AI-generated layouts.
+- Prioritize usability.
+- Keep forms clear.
+- Keep navigation predictable.
+- Provide empty, loading, success, and error states.
+
+## Feature Completion
+
+- Do not leave placeholder buttons.
+- Do not leave dead links.
+- Do not leave unfinished forms.
+- Do not use `alert()` as the main interaction design.
+- Do not show fake live data as real.
+- Do not claim real payment processing.
+- Do not claim real GPS tracking.
+- Do not leave unexplained TODOs.
+
+## Communication
+
+After every implementation phase, provide:
+
+1. What was implemented
+2. What existing files were modified
+3. What new files were created
+4. What features are functional
+5. What remains incomplete
+6. What tests were executed
+7. Any issues that need attention
+
+Do not claim completion without verification.
+
+---
+
+# 25. FINAL ACCEPTANCE CRITERIA
+
+The frontend implementation is considered complete when all the following conditions are satisfied.
+
+## Customer Website
+
+- [ ] Professional homepage
+- [ ] Service selection
+- [ ] Booking search
+- [ ] Search results
+- [ ] Vehicle details
+- [ ] Complete booking flow
+- [ ] Fare calculation
+- [ ] Coupon functionality
+- [ ] Mock payment
+- [ ] Booking confirmation
+- [ ] Booking history
+- [ ] Tracking simulation
+- [ ] Wallet
+- [ ] Profile
+- [ ] Notifications
+- [ ] Reviews
+- [ ] Support
+
+## Captain Website
+
+- [ ] Registration
+- [ ] Onboarding
+- [ ] Document management
+- [ ] Dashboard
+- [ ] Availability
+- [ ] Ride requests
+- [ ] Accept/reject
+- [ ] Active ride workflow
+- [ ] Ride completion
+- [ ] Earnings
+- [ ] Payouts
+- [ ] Profile
+- [ ] Support
+
+## Admin Dashboard
+
+- [ ] Dashboard
+- [ ] Customers
+- [ ] Captains
+- [ ] Rides
+- [ ] Services
+- [ ] Vehicles
+- [ ] Zones
+- [ ] Pricing
+- [ ] Coupons
+- [ ] Payments
+- [ ] Revenue
+- [ ] Reports
+- [ ] Payouts
+- [ ] Support
+- [ ] CMS
+- [ ] Settings
+
+## Customer Mobile App
+
+- [ ] Authentication mock
+- [ ] Home
+- [ ] Booking
+- [ ] Search results
+- [ ] Vehicle selection
+- [ ] Payment simulation
+- [ ] Booking confirmation
+- [ ] Ride history
+- [ ] Tracking simulation
+- [ ] Wallet
+- [ ] Profile
+- [ ] Notifications
+- [ ] Support
+
+## Captain Mobile App
+
+- [ ] Authentication mock
+- [ ] Registration
+- [ ] Documents
+- [ ] Home
+- [ ] Online/offline
+- [ ] Ride requests
+- [ ] Accept/reject
+- [ ] Active ride
+- [ ] Complete ride
+- [ ] Earnings
+- [ ] Payouts
+- [ ] Profile
+- [ ] Support
+
+## Overall Quality
+
+- [ ] Consistent design system
+- [ ] No AI-generated slop appearance
+- [ ] Responsive website
+- [ ] Consistent navigation
+- [ ] Working forms
+- [ ] Working buttons
+- [ ] Working filters
+- [ ] Working search
+- [ ] Working pagination
+- [ ] Consistent mock data
+- [ ] Persistent mock state
+- [ ] No unnecessary backend dependency
+- [ ] No real API integration
+- [ ] No real payment integration
+- [ ] No fake live tracking claims
+- [ ] No major console errors
+- [ ] Successful production builds where configured
+- [ ] Client review completed
+- [ ] Client approval received before backend development
+
+---
+
+# 26. FINAL MASTER INSTRUCTION
+
+You are working on an existing, partially implemented project called Tatito Ride.
+
+Your responsibility is to transform it into a complete, professional, frontend-first transportation booking platform.
+
+Think like a senior product engineer, UI/UX designer, frontend architect, and QA engineer.
+
+Do not treat this as a simple UI redesign.
+
+Understand the existing application and complete its product functionality.
+
+The platform should provide a booking experience comparable in usability and completeness to established travel-booking platforms, while maintaining its own Tatito Ride identity.
+
+**The implementation order is mandatory:**
+
+1. Analyze the existing project.
+2. Document existing, incomplete, and missing functionality.
+3. Establish the design system.
+4. Build centralized mock data and mock services.
+5. Complete the customer website.
+6. Complete the captain website.
+7. Complete the admin dashboard.
+8. Complete the customer mobile application.
+9. Complete the captain mobile application.
+10. Test all user journeys.
+11. Present the completed frontend to the client.
+12. Wait for explicit client approval.
+13. Only then plan and implement the backend.
+
+**ABSOLUTE RESTRICTION: NO BACKEND IMPLEMENTATION DURING THE CURRENT PHASE.**
+
+Every feature must work using realistic mock data.
+
+Do not stop after creating attractive screens. Implement the interactions, state changes, forms, business rules, navigation, and complete user journeys.
+
+Do not replace existing working functionality unnecessarily.
+
+Do not proceed to the next major phase while the current phase contains unresolved critical issues.
+
+At the end, deliver a complete, testable frontend prototype that the client can review and approve before backend development begins.
+
+**The goal is a real, functional product prototype — not just a collection of attractive UI screens.**
