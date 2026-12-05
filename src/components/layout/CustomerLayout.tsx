@@ -1,20 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
-  Bell,
   Car,
   ChevronDown,
   ChevronRight,
+  CircleUserRound,
   Globe,
+  LifeBuoy,
   LogOut,
   Megaphone,
   Menu,
   Package,
   Phone,
   RotateCcw,
+  Settings,
   ShieldCheck,
   Smartphone,
-  User,
   X,
 } from 'lucide-react';
 import { useTatito } from '../../store/TatitoContext';
@@ -27,8 +28,6 @@ export const CustomerLayout: React.FC<{
 }> = ({ children, hideFooter = false }) => {
   const {
     session,
-    currentCustomer,
-    notifications,
     coupons,
     activeBookingTab,
     selectBookingTab,
@@ -42,12 +41,23 @@ export const CustomerLayout: React.FC<{
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [portalMenuOpen, setPortalMenuOpen] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [fontScale, setFontScale] = useState<'sm' | 'md' | 'lg'>('md');
   const [language, setLanguage] = useState<'English' | 'Hindi' | 'Telugu'>('English');
 
-  const unreadCount = notifications.filter(
-    (n) => n.role === 'customer' && !n.isRead
-  ).length;
+  useEffect(() => {
+    setProfileMenuOpen(false);
+    setPortalMenuOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!profileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setProfileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [profileMenuOpen]);
 
   useEffect(() => {
     const scaleMap = { sm: '93%', md: '100%', lg: '107%' };
@@ -268,40 +278,89 @@ export const CustomerLayout: React.FC<{
             {/* Auth Actions */}
             <div className="flex items-center gap-2 shrink-0">
               {session?.role === 'customer' ? (
-                <div className="flex items-center gap-1.5">
-                  <Link
-                    to="/notifications"
-                    className="relative h-10 w-10 rounded-xl text-[#FDFDFD]/85 hover:text-[#FDFDFD] hover:bg-[#FDFDFD]/10 border border-[#FDFDFD]/18 flex items-center justify-center"
-                    aria-label="Notifications"
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setProfileMenuOpen((v) => !v)}
+                    aria-label="User Profile"
+                    aria-expanded={profileMenuOpen}
+                    aria-haspopup="menu"
+                    className="w-10 h-10 rounded-full bg-[#FDFDFD]/15 hover:bg-[#FDFDFD]/25 border border-[#FDFDFD]/35 flex items-center justify-center text-[#FDFDFD] transition-colors cursor-pointer"
                   >
-                    <Bell className="w-4 h-4" />
-                    {unreadCount > 0 && (
-                      <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-[#FDF0B1]" />
-                    )}
-                  </Link>
-                  <Link
-                    to="/dashboard"
-                    className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-[#FDFDFD] hover:bg-[#D0D1D3] text-[#0B0B0B] text-[14px] font-semibold whitespace-nowrap transition-colors"
-                  >
-                    <User className="w-4 h-4" />
-                    <span>{currentCustomer.name.split(' ')[0]}</span>
-                  </Link>
+                    <CircleUserRound className="w-6 h-6" />
+                  </button>
+
+                  {profileMenuOpen && (
+                    <>
+                      <div
+                        className="fixed inset-0 z-40"
+                        onClick={() => setProfileMenuOpen(false)}
+                      />
+                      <div
+                        role="menu"
+                        aria-label="Profile options"
+                        className="absolute right-0 mt-2.5 w-56 bg-[#FFFFFF] text-[#0B0B0B] border border-slate-200 rounded-2xl shadow-2xl py-2 z-50"
+                      >
+                        <Link
+                          to="/profile"
+                          role="menuitem"
+                          onClick={() => setProfileMenuOpen(false)}
+                          className="flex items-center gap-3 px-4 py-2.5 text-[15px] font-medium text-[#0B0B0B] hover:bg-slate-100 transition-colors"
+                        >
+                          <CircleUserRound className="w-5 h-5 text-slate-700 shrink-0" />
+                          <span>Profile</span>
+                        </Link>
+                        <Link
+                          to="/profile"
+                          role="menuitem"
+                          onClick={() => setProfileMenuOpen(false)}
+                          className="flex items-center gap-3 px-4 py-2.5 text-[15px] font-medium text-[#0B0B0B] hover:bg-slate-100 transition-colors"
+                        >
+                          <Settings className="w-5 h-5 text-slate-700 shrink-0" />
+                          <span>Settings</span>
+                        </Link>
+
+                        <div className="border-t border-slate-200 my-1.5 mx-3" />
+
+                        <Link
+                          to="/help"
+                          role="menuitem"
+                          onClick={() => setProfileMenuOpen(false)}
+                          className="flex items-center justify-between gap-3 px-4 py-2.5 text-[15px] font-medium text-[#0B0B0B] hover:bg-slate-100 transition-colors"
+                        >
+                          <span className="flex items-center gap-3">
+                            <LifeBuoy className="w-5 h-5 text-slate-700 shrink-0" />
+                            <span>Help</span>
+                          </span>
+                          <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                        </Link>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setProfileMenuOpen(false);
+                            logout();
+                            navigate('/');
+                          }}
+                          className="w-full flex items-center gap-3 px-4 py-2.5 text-[15px] font-medium text-[#0B0B0B] hover:bg-slate-100 transition-colors text-left cursor-pointer"
+                        >
+                          <LogOut className="w-5 h-5 text-slate-700 shrink-0" />
+                          <span>Log out</span>
+                        </button>
+                      </div>
+                    </>
+                  )}
                 </div>
               ) : (
-                <div className="flex items-center gap-2">
-                  <Link
-                    to="/login"
-                    className="inline-flex items-center justify-center h-10 px-4 rounded-xl border border-[#FDFDFD]/20 bg-[#0B0B0B]/35 hover:bg-[#FDFDFD]/12 text-[#FDFDFD] text-[14px] font-semibold whitespace-nowrap transition-colors"
-                  >
-                    Login
-                  </Link>
-                  <Link
-                    to="/login?mode=register"
-                    className="inline-flex items-center justify-center h-10 px-4 rounded-xl bg-[#FDF0B1] hover:bg-[#fde68a] text-[#0B0B0B] text-[14px] font-semibold whitespace-nowrap transition-colors"
-                  >
-                    Register
-                  </Link>
-                </div>
+                <Link
+                  to="/login"
+                  className="inline-flex items-center gap-2.5 text-[#FDFDFD] hover:text-[#FDF0B1] text-[14.5px] xl:text-[15.5px] font-medium whitespace-nowrap transition-colors"
+                >
+                  <span className="w-10 h-10 rounded-full bg-[#FDFDFD]/15 border border-[#FDFDFD]/35 flex items-center justify-center shrink-0">
+                    <CircleUserRound className="w-6 h-6" />
+                  </span>
+                  <span>Log in/Sign up</span>
+                </Link>
               )}
             </div>
           </div>
@@ -309,19 +368,88 @@ export const CustomerLayout: React.FC<{
           {/* Mobile / Tablet Right Actions */}
           <div className="flex lg:hidden items-center gap-2 ml-auto">
             {session?.role === 'customer' ? (
-              <Link
-                to="/dashboard"
-                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-[#FDFDFD] text-[#0B0B0B] text-xs font-semibold"
-              >
-                <User className="w-3.5 h-3.5" />
-                <span>{currentCustomer.name.split(' ')[0]}</span>
-              </Link>
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setProfileMenuOpen((v) => !v)}
+                  aria-label="User Profile"
+                  aria-expanded={profileMenuOpen}
+                  aria-haspopup="menu"
+                  className="w-9 h-9 rounded-full bg-[#FDFDFD]/15 hover:bg-[#FDFDFD]/25 border border-[#FDFDFD]/35 flex items-center justify-center text-[#FDFDFD] transition-colors cursor-pointer"
+                >
+                  <CircleUserRound className="w-5 h-5" />
+                </button>
+
+                {profileMenuOpen && (
+                  <>
+                    <div
+                      className="fixed inset-0 z-40"
+                      onClick={() => setProfileMenuOpen(false)}
+                    />
+                    <div
+                      role="menu"
+                      aria-label="Profile options"
+                      className="absolute right-0 mt-2 w-56 bg-[#FFFFFF] text-[#0B0B0B] border border-slate-200 rounded-2xl shadow-2xl py-2 z-50"
+                    >
+                      <Link
+                        to="/profile"
+                        role="menuitem"
+                        onClick={() => setProfileMenuOpen(false)}
+                        className="flex items-center gap-3 px-4 py-2.5 text-[15px] font-medium text-[#0B0B0B] hover:bg-slate-100 transition-colors"
+                      >
+                        <CircleUserRound className="w-5 h-5 text-slate-700 shrink-0" />
+                        <span>Profile</span>
+                      </Link>
+                      <Link
+                        to="/profile"
+                        role="menuitem"
+                        onClick={() => setProfileMenuOpen(false)}
+                        className="flex items-center gap-3 px-4 py-2.5 text-[15px] font-medium text-[#0B0B0B] hover:bg-slate-100 transition-colors"
+                      >
+                        <Settings className="w-5 h-5 text-slate-700 shrink-0" />
+                        <span>Settings</span>
+                      </Link>
+
+                      <div className="border-t border-slate-200 my-1.5 mx-3" />
+
+                      <Link
+                        to="/help"
+                        role="menuitem"
+                        onClick={() => setProfileMenuOpen(false)}
+                        className="flex items-center justify-between gap-3 px-4 py-2.5 text-[15px] font-medium text-[#0B0B0B] hover:bg-slate-100 transition-colors"
+                      >
+                        <span className="flex items-center gap-3">
+                          <LifeBuoy className="w-5 h-5 text-slate-700 shrink-0" />
+                          <span>Help</span>
+                        </span>
+                        <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                      </Link>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setProfileMenuOpen(false);
+                          logout();
+                          navigate('/');
+                        }}
+                        className="w-full flex items-center gap-3 px-4 py-2.5 text-[15px] font-medium text-[#0B0B0B] hover:bg-slate-100 transition-colors text-left cursor-pointer"
+                      >
+                        <LogOut className="w-5 h-5 text-slate-700 shrink-0" />
+                        <span>Log out</span>
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
             ) : (
               <Link
                 to="/login"
-                className="inline-flex items-center h-9 px-3.5 rounded-xl bg-[#FDF0B1] text-[#0B0B0B] text-xs font-semibold"
+                className="inline-flex items-center gap-1.5 text-[#FDFDFD] hover:text-[#FDF0B1] text-xs font-medium whitespace-nowrap transition-colors"
               >
-                Login
+                <span className="w-8 h-8 rounded-full bg-[#FDFDFD]/15 border border-[#FDFDFD]/35 flex items-center justify-center shrink-0">
+                  <CircleUserRound className="w-4.5 h-4.5" />
+                </span>
+                <span>Log in/Sign up</span>
               </Link>
             )}
             <button

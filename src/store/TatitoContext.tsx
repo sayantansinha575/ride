@@ -175,6 +175,7 @@ interface TatitoContextValue extends TatitoPersistedState {
   // Auth
   loginDemoRole: (role: UserRole) => AuthSession;
   loginWithCredentials: (email: string, password: string, expectedRole?: UserRole) => ActionResult<AuthSession>;
+  loginWithPhone: (phoneDigits: string) => ActionResult<AuthSession>;
   registerCustomer: (payload: { name: string; email: string; phone: string; city: string }) => ActionResult<AuthSession>;
   registerCaptainOnboarding: (payload: {
     name: string;
@@ -199,6 +200,10 @@ interface TatitoContextValue extends TatitoPersistedState {
   retryFailedPayment: (bookingId: string, method: PaymentMethod) => ActionResult;
   cancelBooking: (bookingId: string, reason: string) => ActionResult;
   updateBookingStatus: (bookingId: string, nextStatus: BookingStatus, otpInput?: string) => ActionResult;
+  updateBookingDetails: (
+    bookingId: string,
+    updates: Partial<Pick<Booking, 'pickup' | 'destination' | 'pickupInstructions' | 'paymentMethod' | 'paymentStatus' | 'notes'>>
+  ) => ActionResult;
 
   // Customer
   addWalletFunds: (amount: number, methodLabel: string) => ActionResult;
@@ -439,6 +444,79 @@ export const TatitoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return { ok: true, data: s };
   };
 
+  const loginWithPhone = (phoneDigits: string): ActionResult<AuthSession> => {
+    const cleanDigits = phoneDigits.replace(/\D/g, '').slice(-10);
+    if (cleanDigits.length !== 10) {
+      return { ok: false, error: 'Please enter a valid 10-digit mobile number.' };
+    }
+
+    const existing = state.customers.find(
+      (c) => c.phone.replace(/\D/g, '').slice(-10) === cleanDigits
+    );
+    if (existing) {
+      if (existing.status === 'Inactive') {
+        return { ok: false, error: 'This account is inactive. Please contact support.' };
+      }
+      const s: AuthSession = {
+        role: 'customer',
+        userId: existing.id,
+        email: existing.email,
+        name: existing.name,
+      };
+      setSession(s);
+      pushToast({ type: 'success', title: `Signed in as ${existing.name}` });
+      return { ok: true, data: s };
+    }
+
+    const formattedPhone = `+91 ${cleanDigits.slice(0, 5)} ${cleanDigits.slice(5)}`;
+    const suffix = cleanDigits.slice(-4);
+    const newCust: Customer = {
+      id: `cust_${Date.now()}`,
+      name: `User ${suffix}`,
+      email: `user${suffix}@tatito.demo`,
+      phone: formattedPhone,
+      avatarInitials: 'TU',
+      walletBalance: 500,
+      status: 'Active',
+      city: 'Hyderabad',
+      emergencyContact: { name: '', phone: '' },
+      preferences: { acPreferred: true, rideAlerts: true, promoAlerts: true },
+      savedAddresses: [],
+      joinedAt: new Date().toISOString(),
+    };
+
+    const welcomeTxn: WalletTransaction = {
+      id: `txn_${Date.now()}`,
+      customerId: newCust.id,
+      type: 'credit',
+      amount: 500,
+      title: 'Welcome Demo Wallet Bonus',
+      description: 'Complimentary frontend demo credit',
+      reference: `TXN-PHN-${suffix}`,
+      createdAt: new Date().toISOString(),
+    };
+
+    setState((prev) => ({
+      ...prev,
+      customers: [newCust, ...prev.customers],
+      transactions: [welcomeTxn, ...prev.transactions],
+    }));
+
+    const s: AuthSession = {
+      role: 'customer',
+      userId: newCust.id,
+      email: newCust.email,
+      name: newCust.name,
+    };
+    setSession(s);
+    pushToast({
+      type: 'success',
+      title: 'Mobile number verified',
+      description: `Signed in with ${formattedPhone}`,
+    });
+    return { ok: true, data: s };
+  };
+
   const registerCaptainOnboarding: TatitoContextValue['registerCaptainOnboarding'] = (payload) => {
     if (!payload.name.trim() || !payload.email.includes('@') || !payload.vehicleNumber.trim() || !payload.licenseNumber.trim()) {
       return { ok: false, error: 'Please complete all required personal, vehicle, and licence fields.' };
@@ -566,11 +644,13 @@ export const TatitoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     const bookingStatus: BookingStatus = simulateFailure
       ? 'payment_failed'
-      : state.settings.autoAssignCaptain
+      : payload.captainId || state.settings.autoAssignCaptain
       ? 'captain_assigned'
       : 'confirmed';
 
-    const assignedCaptain = state.settings.autoAssignCaptain
+    const assignedCaptain = payload.captainId
+      ? state.captains.find((c) => c.id === payload.captainId)
+      : state.settings.autoAssignCaptain
       ? state.captains.find((c) => c.verificationStatus === 'Approved' && c.isOnline)
       : undefined;
 
@@ -732,6 +812,19 @@ export const TatitoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }));
 
     pushToast({ type: 'success', title: `Payment succeeded for ${b.bookingCode}` });
+    return { ok: true };
+  };
+
+  const updateBookingDetails: TatitoContextValue['updateBookingDetails'] = (bookingId, updates) => {
+    const exists = state.bookings.some((b) => b.id === bookingId);
+    if (!exists) return { ok: false, error: 'Booking not found.' };
+    const now = new Date().toISOString();
+    setState((prev) => ({
+      ...prev,
+      bookings: prev.bookings.map((b) =>
+        b.id === bookingId ? { ...b, ...updates, updatedAt: now } : b
+      ),
+    }));
     return { ok: true };
   };
 
@@ -1333,6 +1426,7 @@ export const TatitoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         resetDemoData,
         loginDemoRole,
         loginWithCredentials,
+        loginWithPhone,
         registerCustomer,
         registerCaptainOnboarding,
         logout,
@@ -1340,6 +1434,7 @@ export const TatitoProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         retryFailedPayment,
         cancelBooking,
         updateBookingStatus,
+        updateBookingDetails,
         addWalletFunds,
         updateCustomerProfile,
         submitRideReview,

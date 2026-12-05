@@ -4,14 +4,16 @@ import {
   Bell,
   Car,
   CheckCircle2,
-  Clock,
   Download,
   FileText,
+  Heart,
   HelpCircle,
   LayoutDashboard,
+  LogOut,
   MapPin,
   MessageSquare,
   Navigation,
+  Pencil,
   Phone,
   Plus,
   Send,
@@ -25,7 +27,6 @@ import {
   EmptyState,
   GenericStatusBadge,
   Modal,
-  SimulatedRouteMap,
   StatusLabel,
 } from '../../components/ui/Primitives';
 import { useTatito } from '../../store/TatitoContext';
@@ -641,12 +642,104 @@ export const MyBookingsPage: React.FC = () => {
 
 export const TrackingPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const { bookings, captains, vehicles, updateBookingStatus, pushToast } = useTatito();
+  const {
+    bookings,
+    captains,
+    vehicles,
+    currentCustomer,
+    updateBookingStatus,
+    updateBookingDetails,
+    updateCustomerProfile,
+    pushToast,
+  } = useTatito();
+
   const booking = bookings.find((b) => b.id === id) || bookings[0];
   const captain = captains.find((c) => c.id === booking.captainId) || captains[0];
   const vehicle = vehicles.find((v) => v.id === booking.vehicleId) || vehicles[0];
 
+  const [pickupNote, setPickupNote] = useState(booking.pickupInstructions || '');
+  const [showTipOptions, setShowTipOptions] = useState(false);
+  const [selectedTip, setSelectedTip] = useState<number>(0);
+  const [editingField, setEditingField] = useState<'pickup' | 'drop' | null>(null);
+  const [locationDraft, setLocationDraft] = useState('');
+  const [showPaymentSwitch, setShowPaymentSwitch] = useState(false);
+
   const nextAction = getNextCaptainAction(booking.bookingStatus);
+  const etaMinutes =
+    booking.bookingStatus === 'completed'
+      ? 0
+      : booking.bookingStatus === 'in_progress'
+      ? Math.max(1, booking.estimatedDurationMin)
+      : booking.bookingStatus === 'arrived'
+      ? 0
+      : 1;
+
+  const isPickupFav = currentCustomer.savedAddresses.some(
+    (a) => a.address.toLowerCase() === booking.pickup.address.toLowerCase()
+  );
+  const isDropFav = currentCustomer.savedAddresses.some(
+    (a) => a.address.toLowerCase() === booking.destination.address.toLowerCase()
+  );
+
+  const handleSaveNote = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateBookingDetails(booking.id, { pickupInstructions: pickupNote.trim() });
+    pushToast({
+      type: 'success',
+      title: 'Pickup note shared with Captain',
+      description: pickupNote.trim() || 'Cleared pickup instructions.',
+    });
+  };
+
+  const handleToggleFavorite = (label: string, address: string, city: string) => {
+    const exists = currentCustomer.savedAddresses.some(
+      (a) => a.address.toLowerCase() === address.toLowerCase()
+    );
+    if (exists) {
+      updateCustomerProfile(currentCustomer.id, {
+        savedAddresses: currentCustomer.savedAddresses.filter(
+          (a) => a.address.toLowerCase() !== address.toLowerCase()
+        ),
+      });
+      pushToast({ type: 'info', title: 'Removed from Favorites' });
+    } else {
+      updateCustomerProfile(currentCustomer.id, {
+        savedAddresses: [
+          ...currentCustomer.savedAddresses,
+          { id: `addr_${Date.now()}`, label, address, city },
+        ],
+      });
+      pushToast({ type: 'success', title: 'Added to Favorites' });
+    }
+  };
+
+  const handleSaveLocation = (type: 'pickup' | 'drop') => {
+    const clean = locationDraft.trim();
+    if (!clean) return;
+    if (type === 'pickup') {
+      updateBookingDetails(booking.id, {
+        pickup: { ...booking.pickup, address: clean },
+      });
+    } else {
+      updateBookingDetails(booking.id, {
+        destination: { ...booking.destination, address: clean },
+      });
+    }
+    setEditingField(null);
+    pushToast({
+      type: 'success',
+      title: `${type === 'pickup' ? 'Pickup' : 'Drop'} location updated`,
+    });
+  };
+
+  const handleSwitchPayment = (method: PaymentMethod) => {
+    updateBookingDetails(booking.id, {
+      paymentMethod: method,
+      paymentStatus: method === 'Cash' ? 'Pending' : 'Successful',
+    });
+    setShowPaymentSwitch(false);
+    pushToast({ type: 'success', title: `Payment method changed to ${method}` });
+  };
 
   const handleAdvanceSimulation = () => {
     if (!nextAction) return;
@@ -660,134 +753,352 @@ export const TrackingPage: React.FC = () => {
     }
   };
 
+  const originalHigherFare = Math.round(booking.fare.total * 1.12);
+  const totalWithTip = booking.fare.total + selectedTip;
+
   return (
-    <CustomerLayout>
-      <DashboardNavStrip active="bookings" />
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div className="text-xs font-mono text-slate-500">
-              Booking {booking.bookingCode} · Ride OTP: <strong className="text-brand-800">{booking.rideOtp}</strong>
-            </div>
-            <h1 className="text-2xl font-extrabold font-display text-slate-900">
-              Simulated Ride Tracking
-            </h1>
-          </div>
-          <div className="flex items-center gap-3">
+    <CustomerLayout hideFooter>
+      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-4">
+        {/* Top Ride Status & Simulation Action Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
             <StatusLabel status={booking.bookingStatus} />
+            <span className="text-xs font-mono text-[#D0D1D3]">
+              {booking.bookingCode}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                pushToast({
+                  type: 'info',
+                  title: `Calling ${captain.name}`,
+                  description: `${captain.phone} (Demo simulation)`,
+                })
+              }
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#4EB3F8]/35 bg-[#05294F]/60 hover:bg-[#036AB2]/60 text-xs font-semibold text-[#FDFDFD] cursor-pointer"
+            >
+              <Phone className="w-3.5 h-3.5 text-[#FDF0B1]" />
+              Call Captain
+            </button>
             {nextAction && (
               <button
                 type="button"
                 onClick={handleAdvanceSimulation}
-                className="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold"
+                className="px-3 py-1.5 rounded-xl bg-[#FDF0B1] hover:bg-[#fde68a] text-[#0B0B0B] text-xs font-bold cursor-pointer"
               >
-                Simulate Next State: {nextAction.label}
+                {nextAction.label}
               </button>
             )}
           </div>
         </div>
 
-        <SimulatedRouteMap
-          pickup={booking.pickup.address}
-          destination={booking.destination.address}
-          status={booking.bookingStatus}
-          distanceKm={booking.distanceKm}
-          durationMin={booking.estimatedDurationMin}
-        />
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
-            <h2 className="text-sm font-bold text-slate-900 font-display">
-              Assigned Captain &amp; Vehicle
-            </h2>
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-brand-900 text-white font-bold flex items-center justify-center">
-                  {captain.avatarInitials}
-                </div>
-                <div>
-                  <div className="font-semibold text-slate-900">{captain.name}</div>
-                  <div className="text-xs text-slate-500">
-                    {vehicle.name} · {captain.vehicleNumber}
-                  </div>
-                </div>
-              </div>
-              <div className="text-right font-mono text-xs font-semibold text-amber-600">
-                {captain.rating} ★
-              </div>
-            </div>
-            <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-              <span className="text-slate-500 inline-flex items-center gap-1.5">
-                <Clock className="w-4 h-4 text-slate-400" />
-                {booking.bookingStatus === 'completed'
-                  ? 'Arrived at destination'
-                  : `Estimated trip duration: ${booking.estimatedDurationMin} min`}
+        {/* Card 1: PIN, Arriving ETA, Captain Details, Pickup Notes & Tip */}
+        <div className="tatito-bento-card rounded-2xl border border-[#4EB3F8]/35 shadow-[0_18px_45px_-15px_rgba(4,28,54,0.75)] p-4 sm:p-5 space-y-4">
+          {/* PIN & Arriving In Bar */}
+          <div className="grid grid-cols-2 items-center bg-[#0B0B0B]/35 border border-[#4EB3F8]/25 rounded-xl py-2.5 px-3">
+            <div className="flex items-center justify-center gap-2.5 pr-2 border-r border-[#4EB3F8]/20">
+              <span className="text-xs sm:text-sm font-medium text-[#D0D1D3]">PIN</span>
+              <span className="font-mono text-base sm:text-lg font-extrabold tracking-[0.2em] text-[#FDFDFD]">
+                {booking.rideOtp.split('').join(' ')}
               </span>
-              <button
-                type="button"
-                onClick={() =>
-                  pushToast({
-                    type: 'info',
-                    title: `Simulated call initiated to ${captain.phone}`,
-                    description: 'Demo mode — no live telephony call placed.',
-                  })
-                }
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 font-semibold text-brand-700 hover:bg-slate-50"
-              >
-                <Phone className="w-3.5 h-3.5" /> Contact Captain
-              </button>
+            </div>
+            <div className="flex items-center justify-center gap-2 pl-2">
+              <span className="text-xs sm:text-sm font-medium text-[#D0D1D3]">
+                {booking.bookingStatus === 'completed' ? 'Status' : 'Arriving in'}
+              </span>
+              <span className="inline-flex items-center px-3 py-0.5 rounded-lg bg-[#16A34A] text-[#FFFFFF] text-xs sm:text-sm font-bold tabular-nums">
+                {booking.bookingStatus === 'completed' ? 'Done' : `${etaMinutes} min`}
+              </span>
             </div>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
-            <h2 className="text-sm font-bold text-slate-900 font-display">
-              Ride State Progression
-            </h2>
-            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center text-[11px]">
-              {[
-                { s: 'confirmed', l: 'Confirmed' },
-                { s: 'captain_assigned', l: 'Assigned' },
-                { s: 'captain_arriving', l: 'Arriving' },
-                { s: 'arrived', l: 'Arrived' },
-                { s: 'in_progress', l: 'In Progress' },
-                { s: 'completed', l: 'Completed' },
-              ].map((step, idx) => {
-                const order = [
-                  'confirmed',
-                  'captain_assigned',
-                  'captain_arriving',
-                  'arrived',
-                  'in_progress',
-                  'completed',
-                ];
-                const currentIdx = order.indexOf(booking.bookingStatus);
-                const done = currentIdx >= idx;
-                return (
-                  <div
-                    key={step.s}
-                    className={`p-2 rounded-lg border ${
-                      done
-                        ? 'bg-emerald-50 border-emerald-200 text-emerald-800 font-semibold'
-                        : 'bg-slate-50 border-slate-200 text-slate-400'
-                    }`}
-                  >
-                    {step.l}
-                  </div>
-                );
-              })}
+          {/* Captain Row */}
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-12 h-12 rounded-full bg-[#036AB2] border-2 border-[#4EB3F8]/55 text-[#FDFDFD] text-base font-bold flex items-center justify-center shrink-0">
+                {captain.avatarInitials}
+              </div>
+              <div className="min-w-0">
+                <div className="text-[16px] sm:text-[17px] font-bold text-[#FDFDFD] truncate">
+                  {captain.name}
+                </div>
+                <div className="inline-flex items-center gap-1 text-sm font-semibold text-[#FDFDFD] mt-0.5">
+                  <span>{captain.rating.toFixed(1)}</span>
+                  <Star className="w-4 h-4 text-[#FACC15] fill-[#FACC15]" />
+                </div>
+              </div>
             </div>
-            <div className="text-xs text-slate-500 pt-2">
-              {booking.bookingStatus === 'confirmed' && (
+
+            <div className="text-right shrink-0">
+              <div className="inline-block px-2.5 py-1 rounded-md border border-[#4EB3F8]/35 bg-[#0B0B0B]/35 font-mono text-xs sm:text-[13px] font-semibold text-[#FDFDFD]">
+                {captain.vehicleNumber}
+              </div>
+              <div className="text-xs sm:text-sm text-[#D0D1D3] mt-1">
+                {vehicle.name}
+              </div>
+            </div>
+          </div>
+
+          {/* Share Pickup Notes Input */}
+          <form
+            onSubmit={handleSaveNote}
+            className="flex items-center gap-2.5 h-11 px-3.5 rounded-xl bg-[#0B0B0B]/35 border border-[#4EB3F8]/30 focus-within:border-[#FDF0B1] transition-colors"
+          >
+            <MessageSquare className="w-4 h-4 text-[#D0D1D3] shrink-0" />
+            <input
+              type="text"
+              value={pickupNote}
+              onChange={(e) => setPickupNote(e.target.value)}
+              placeholder="Share pickup notes with Captain"
+              aria-label="Share pickup notes with Captain"
+              className="w-full border-0 bg-transparent p-0 text-sm text-[#FDFDFD] placeholder:text-[#D0D1D3]/55 focus:outline-none"
+            />
+            {pickupNote.trim() && (
+              <button
+                type="submit"
+                className="text-xs font-semibold text-[#FDF0B1] hover:underline shrink-0 cursor-pointer"
+              >
+                Send
+              </button>
+            )}
+          </form>
+
+          {/* Enjoying Ride / Add Tip Row */}
+          <div className="pt-2 border-t border-[#4EB3F8]/20 space-y-2.5">
+            <div className="flex items-center justify-between gap-2 text-sm">
+              <div className="flex items-center gap-2.5">
+                <span className="text-[#D0D1D3]">Enjoying ride?</span>
                 <button
                   type="button"
-                  onClick={() => updateBookingStatus(booking.id, 'captain_assigned')}
-                  className="text-brand-700 font-semibold hover:underline"
+                  onClick={() => setShowTipOptions((v) => !v)}
+                  className="font-semibold text-[#4EB3F8] hover:text-[#FDF0B1] transition-colors cursor-pointer"
                 >
-                  Assign demo captain Vikramaditya Rao →
+                  {selectedTip > 0 ? `Tip added: ₹${selectedTip}` : 'Add tip to captain'}
                 </button>
-              )}
+              </div>
+            </div>
+
+            {showTipOptions && (
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                {[10, 20, 30, 50].map((amt) => (
+                  <button
+                    key={amt}
+                    type="button"
+                    onClick={() => {
+                      setSelectedTip(amt);
+                      setShowTipOptions(false);
+                      pushToast({
+                        type: 'success',
+                        title: `₹${amt} tip added for ${captain.name}`,
+                      });
+                    }}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+                      selectedTip === amt
+                        ? 'bg-[#FDF0B1] text-[#0B0B0B] border-[#FDF0B1]'
+                        : 'bg-[#05294F]/60 text-[#FDFDFD] border-[#4EB3F8]/35 hover:border-[#4EB3F8]'
+                    }`}
+                  >
+                    + ₹{amt}
+                  </button>
+                ))}
+                {selectedTip > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedTip(0);
+                      setShowTipOptions(false);
+                    }}
+                    className="px-2.5 py-1.5 text-xs text-[#D0D1D3] hover:text-[#FDFDFD] cursor-pointer"
+                  >
+                    Remove
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Card 2: Pickup Details */}
+        <div className="tatito-bento-card rounded-2xl border border-[#4EB3F8]/35 shadow-[0_14px_34px_-15px_rgba(4,28,54,0.7)] p-4 sm:p-5 space-y-3">
+          <div className="text-sm font-bold text-[#FDFDFD]">Pickup details</div>
+          {editingField === 'pickup' ? (
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={locationDraft}
+                onChange={(e) => setLocationDraft(e.target.value)}
+                className="flex-1 h-10 px-3 rounded-xl border border-[#4EB3F8]/35 text-sm"
+                placeholder="Enter pickup address"
+              />
+              <button
+                type="button"
+                onClick={() => handleSaveLocation('pickup')}
+                className="px-3.5 h-10 rounded-xl bg-[#FDF0B1] text-[#0B0B0B] text-xs font-bold cursor-pointer"
+              >
+                Save
+              </button>
+              <button
+                type="button"
+                onClick={() => setEditingField(null)}
+                className="px-3 h-10 rounded-xl border border-[#4EB3F8]/30 text-xs text-[#D0D1D3] cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          ) : (
+            <p className="text-sm sm:text-[15px] text-[#D0D1D3] leading-relaxed">
+              {booking.pickup.address}
+            </p>
+          )}
+          <div className="grid grid-cols-2 pt-1 text-xs sm:text-sm font-semibold">
+            <button
+              type="button"
+              onClick={() => {
+                setEditingField('pickup');
+                setLocationDraft(booking.pickup.address);
+              }}
+              className="inline-flex items-center gap-1.5 text-[#4EB3F8] hover:text-[#FDF0B1] transition-colors cursor-pointer"
+            >
+              <Pencil className="w-3.5 h-3.5" />
+              <span>Edit location</span>
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                handleToggleFavorite('Pickup Spot', booking.pickup.address, booking.pickup.city)
+              }
+              className="inline-flex items-center gap-1.5 text-[#4EB3F8] hover:text-[#FDF0B1] transition-colors cursor-pointer"
+            >
+              <Heart className={`w-3.5 h-3.5 ${isPickupFav ? 'fill-current text-[#FDF0B1]' : ''}`} />
+              <span>{isPickupFav ? 'Saved Favorite' : 'Add as Favorite'}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Card 3: Drop Details */}
+        <div className="tatito-bento-card rounded-2xl border border-[#4EB3F8]/35 shadow-[0_14px_34px_-15px_rgba(4,28,54,0.7)] p-4 sm:p-5 space-y-3">
+          <div className="text-sm font-bold text-[#FDFDFD]">Drop details</div>
+          {editingField === 'drop' ? (
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={locationDraft}
+                onChange={(e) => setLocationDraft(e.target.value)}
+                className="flex-1 h-10 px-3 rounded-xl border border-[#4EB3F8]/35 text-sm"
+                placeholder="Enter drop address"
+              />
+              <button
+                type="button"
+                onClick={() => handleSaveLocation('drop')}
+                className="px-3.5 h-10 rounded-xl bg-[#FDF0B1] text-[#0B0B0B] text-xs font-bold cursor-pointer"
+              >
+                Save
+              </button>
+              <button
+                type="button"
+                onClick={() => setEditingField(null)}
+                className="px-3 h-10 rounded-xl border border-[#4EB3F8]/30 text-xs text-[#D0D1D3] cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          ) : (
+            <p className="text-sm sm:text-[15px] text-[#D0D1D3] leading-relaxed">
+              {booking.destination.address}
+            </p>
+          )}
+          <div className="grid grid-cols-2 pt-1 text-xs sm:text-sm font-semibold">
+            <button
+              type="button"
+              onClick={() => {
+                setEditingField('drop');
+                setLocationDraft(booking.destination.address);
+              }}
+              className="inline-flex items-center gap-1.5 text-[#4EB3F8] hover:text-[#FDF0B1] transition-colors cursor-pointer"
+            >
+              <Pencil className="w-3.5 h-3.5" />
+              <span>Edit location</span>
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                handleToggleFavorite('Drop Spot', booking.destination.address, booking.destination.city)
+              }
+              className="inline-flex items-center gap-1.5 text-[#4EB3F8] hover:text-[#FDF0B1] transition-colors cursor-pointer"
+            >
+              <Heart className={`w-3.5 h-3.5 ${isDropFav ? 'fill-current text-[#FDF0B1]' : ''}`} />
+              <span>{isDropFav ? 'Saved Favorite' : 'Add as Favorite'}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Card 4: Payment */}
+        <div className="tatito-bento-card rounded-2xl border border-[#4EB3F8]/35 shadow-[0_14px_34px_-15px_rgba(4,28,54,0.7)] p-4 sm:p-5 space-y-3">
+          <div className="text-sm font-bold text-[#FDFDFD]">Payment</div>
+          <div className="flex items-center justify-between gap-3 py-1">
+            <span className="text-sm sm:text-[15px] text-[#D0D1D3]">Ride Fare</span>
+            <div className="flex items-center gap-2 font-mono">
+              <span className="text-xs sm:text-sm text-[#D0D1D3]/60 line-through">
+                ₹{originalHigherFare}
+              </span>
+              <span className="text-base sm:text-lg font-extrabold text-[#FDFDFD]">
+                ₹{totalWithTip}
+              </span>
             </div>
           </div>
+
+          <div className="flex items-center gap-3 pt-1 border-t border-[#4EB3F8]/20">
+            <img
+              src={
+                booking.paymentMethod === 'Cash'
+                  ? '/assets/aistudio/cash-payment_8e3618b8.png'
+                  : '/assets/aistudio/upi-icon_9d28b8c6.png'
+              }
+              alt={booking.paymentMethod}
+              className={`w-10 h-7 object-contain shrink-0 ${
+                booking.paymentMethod === 'UPI' ? 'brightness-[1.35]' : ''
+              }`}
+            />
+            <span className="text-sm sm:text-[15px] font-medium text-[#FDFDFD]">
+              {booking.paymentMethod === 'UPI' ? 'UPI' : booking.paymentMethod}
+            </span>
+          </div>
+
+          {showPaymentSwitch ? (
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              {(['UPI', 'Cash'] as const).map((method) => (
+                <button
+                  key={method}
+                  type="button"
+                  onClick={() => handleSwitchPayment(method)}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+                    booking.paymentMethod === method
+                      ? 'bg-[#FDF0B1] text-[#0B0B0B] border-[#FDF0B1]'
+                      : 'bg-[#05294F]/60 text-[#FDFDFD] border-[#4EB3F8]/35 hover:border-[#4EB3F8]'
+                  }`}
+                >
+                  {method}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => setShowPaymentSwitch(false)}
+                className="px-2.5 py-1.5 text-xs text-[#D0D1D3] hover:text-[#FDFDFD] cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowPaymentSwitch(true)}
+              className="text-xs sm:text-sm font-semibold text-[#4EB3F8] hover:text-[#FDF0B1] transition-colors cursor-pointer"
+            >
+              Change Payment method
+            </button>
+          )}
         </div>
       </div>
     </CustomerLayout>
@@ -945,7 +1256,8 @@ export const WalletPage: React.FC = () => {
 };
 
 export const ProfilePage: React.FC = () => {
-  const { currentCustomer, updateCustomerProfile } = useTatito();
+  const { currentCustomer, updateCustomerProfile, logout } = useTatito();
+  const navigate = useNavigate();
   const [name, setName] = useState(currentCustomer.name);
   const [phone, setPhone] = useState(currentCustomer.phone);
   const [city, setCity] = useState(currentCustomer.city);
@@ -993,9 +1305,22 @@ export const ProfilePage: React.FC = () => {
           onSubmit={handleSave}
           className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 space-y-4"
         >
-          <h1 className="text-xl font-extrabold font-display text-slate-900">
-            Personal Profile &amp; Preferences
-          </h1>
+          <div className="flex items-center justify-between gap-3">
+            <h1 className="text-xl font-extrabold font-display text-slate-900">
+              Personal Profile &amp; Preferences
+            </h1>
+            <button
+              type="button"
+              onClick={() => {
+                logout();
+                navigate('/');
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              Sign Out
+            </button>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>

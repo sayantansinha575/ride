@@ -1,18 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import {
-  ArrowLeftRight,
-  Banknote,
-  ChevronDown,
-  CreditCard,
-  Pencil,
-  Smartphone,
-  Wallet,
-} from 'lucide-react';
+import { ArrowLeftRight, Pencil, X } from 'lucide-react';
 import { CustomerLayout } from '../../components/layout/CustomerLayout';
+import { PhoneAuthModal } from '../../components/booking/PhoneAuthModal';
 import { useTatito } from '../../store/TatitoContext';
 import { calculateFareBreakdown, estimateDistanceAndDuration } from '../../services/pricingEngine';
-import { PaymentMethod, VehicleCategory } from '../../types/tatito';
+import { VehicleCategory } from '../../types/tatito';
 import {
   RideAutoSvg,
   RideBikeSvg,
@@ -67,25 +60,67 @@ const RIDE_SERVICE_OPTIONS: RideServiceOption[] = [
   },
 ];
 
-const PAYMENT_OPTIONS: Array<{
-  method: PaymentMethod;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-}> = [
-  { method: 'Cash', label: 'Cash', icon: Banknote },
-  { method: 'UPI', label: 'UPI', icon: Smartphone },
-  { method: 'Wallet', label: 'Wallet', icon: Wallet },
-  { method: 'Card', label: 'Card', icon: CreditCard },
-];
+const FindingCaptainScooterSvg: React.FC = () => (
+  <svg viewBox="0 0 120 120" fill="none" className="w-full h-full" aria-hidden="true">
+    <circle cx="60" cy="60" r="60" fill="#E6F4FE" />
+    {/* Soft city skyline silhouette */}
+    <rect x="14" y="34" width="14" height="58" rx="1" fill="#F8FAFC" />
+    <rect x="30" y="24" width="18" height="68" rx="1" fill="#FFFFFF" />
+    <rect x="52" y="38" width="16" height="54" rx="1" fill="#F1F5F9" />
+    <rect x="72" y="28" width="16" height="64" rx="1" fill="#FFFFFF" />
+    <rect x="90" y="42" width="14" height="50" rx="1" fill="#F8FAFC" />
+    {/* Green ground strip */}
+    <path d="M0 90h120v30H0V90Z" fill="#A7D79C" />
+    <rect x="14" y="88" width="92" height="5" rx="2.5" fill="#70A865" opacity="0.45" />
+    {/* Rear & front wheels */}
+    <circle cx="38" cy="82" r="10.5" fill="#334155" />
+    <circle cx="38" cy="82" r="5" fill="#CBD5E1" />
+    <circle cx="80" cy="82" r="10.5" fill="#334155" />
+    <circle cx="80" cy="82" r="5" fill="#CBD5E1" />
+    {/* Yellow scooter body */}
+    <path
+      d="M34 65c-5 0-9 5-9 12 0 4 3 7 8 7h20c2 0 4-1 5-3l6-11H44c-4 0-7-5-10-5Z"
+      fill="#FACC15"
+      stroke="#CA8A04"
+      strokeWidth="1.5"
+    />
+    <path
+      d="M74 44l6 38h-9l-5-27c-1-5 3-11 8-11Z"
+      fill="#FDE047"
+      stroke="#CA8A04"
+      strokeWidth="1.5"
+    />
+    {/* Scooter seat & headlight */}
+    <rect x="33" y="54" width="21" height="5.5" rx="2.7" fill="#1E293B" />
+    <circle cx="83" cy="48" r="4.5" fill="#FEF9C3" stroke="#CA8A04" strokeWidth="1.4" />
+    <path d="M68 42h12" stroke="#334155" strokeWidth="3" strokeLinecap="round" />
+    {/* Captain */}
+    <path d="M47 54l8 16h8l-4-17-12 1Z" fill="#F8FAFC" />
+    <path d="M51 70l2 12h6l-1-12h-7Z" fill="#1E293B" />
+    <path
+      d="M44 35c0-3 3-6 7-6h6c3 0 6 3 6 7v18H44V35Z"
+      fill="#F59E0B"
+    />
+    <path d="M56 34l13 8" stroke="#FBBF24" strokeWidth="5" strokeLinecap="round" />
+    <circle cx="54" cy="21" r="7.5" fill="#D99B72" />
+    {/* Helmet & mask */}
+    <path d="M46.5 21a7.5 7.5 0 0 1 15 0H46.5Z" fill="#0F172A" />
+    <rect x="49" y="21" width="9" height="4.5" rx="2" fill="#38BDF8" />
+  </svg>
+);
 
 export const RidesPage: React.FC = () => {
   const {
+    session,
+    currentCustomer,
+    captains,
     searchCriteria,
     setSearchCriteria,
     vehicles,
     locations,
     pricingRules,
     zones,
+    createBooking,
   } = useTatito();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -95,10 +130,14 @@ export const RidesPage: React.FC = () => {
     : 'bike';
 
   const [selectedServiceId, setSelectedServiceId] = useState<string>(defaultService);
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('Cash');
-  const [showPaymentPicker, setShowPaymentPicker] = useState(false);
   const [isEditingRoute, setIsEditingRoute] = useState(false);
   const [routeError, setRouteError] = useState('');
+  const [showPhoneAuth, setShowPhoneAuth] = useState(false);
+  const [showBookSheet, setShowBookSheet] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<'UPI' | 'Cash'>('UPI');
+  const [isFindingCaptain, setIsFindingCaptain] = useState(false);
+  const [searchProgress, setSearchProgress] = useState(22);
+  const [bookingError, setBookingError] = useState('');
 
   const localCriteria = useMemo(
     () => ({
@@ -151,6 +190,7 @@ export const RidesPage: React.FC = () => {
       return {
         ...option,
         vehicle: matchedVehicle,
+        fareBreakdown: fare,
         minFare,
         maxFare,
       };
@@ -160,9 +200,7 @@ export const RidesPage: React.FC = () => {
   const selectedOption =
     pricedServices.find((item) => item.id === selectedServiceId) || pricedServices[0];
 
-  const activePayment =
-    PAYMENT_OPTIONS.find((p) => p.method === paymentMethod) || PAYMENT_OPTIONS[0];
-  const ActivePaymentIcon = activePayment.icon;
+  const SelectedIcon = selectedOption.icon;
 
   const handleSwapRoute = () => {
     setSearchCriteria((prev) => ({
@@ -172,6 +210,17 @@ export const RidesPage: React.FC = () => {
     }));
   };
 
+  const openBookRideSheet = () => {
+    setSearchCriteria((prev) => ({
+      ...prev,
+      serviceType: 'local',
+      preferredCategory: selectedOption.category,
+    }));
+    setBookingError('');
+    setIsFindingCaptain(false);
+    setShowBookSheet(true);
+  };
+
   const handleContinueBooking = () => {
     if (!searchCriteria.pickup.trim() || !searchCriteria.destination.trim()) {
       setIsEditingRoute(true);
@@ -179,18 +228,121 @@ export const RidesPage: React.FC = () => {
       return;
     }
     setRouteError('');
-    setSearchCriteria((prev) => ({
-      ...prev,
-      serviceType: 'local',
-      preferredCategory: selectedOption.category,
-    }));
-    navigate(`/book?vehicleId=${selectedOption.vehicle.id}&payment=${paymentMethod}`);
+
+    if (!session) {
+      setShowPhoneAuth(true);
+      return;
+    }
+
+    openBookRideSheet();
   };
+
+  const handleBookRide = () => {
+    if (!searchCriteria.pickup.trim() || !searchCriteria.destination.trim()) {
+      setBookingError('Please enter both pickup and drop locations.');
+      return;
+    }
+    setBookingError('');
+    setSearchProgress(24);
+    setIsFindingCaptain(true);
+  };
+
+  useEffect(() => {
+    if (!isFindingCaptain) return;
+
+    const t1 = window.setTimeout(() => setSearchProgress(58), 550);
+    const t2 = window.setTimeout(() => setSearchProgress(86), 1250);
+    const t3 = window.setTimeout(() => setSearchProgress(100), 1850);
+    const tRedirect = window.setTimeout(() => {
+      const pLoc = locations.find((l) =>
+        searchCriteria.pickup.toLowerCase().includes(l.area.toLowerCase())
+      );
+      const dLoc = locations.find((l) =>
+        searchCriteria.destination.toLowerCase().includes(l.area.toLowerCase())
+      );
+
+      const matchedCaptain =
+        captains.find((c) => c.verificationStatus === 'Approved' && c.isOnline) ||
+        captains[0];
+
+      const res = createBooking({
+        customerId: currentCustomer.id,
+        captainId: matchedCaptain?.id,
+        vehicleId: selectedOption.vehicle.id,
+        serviceType: 'local',
+        passengerCount: searchCriteria.passengerCount,
+        pickup: {
+          address: searchCriteria.pickup,
+          city: pLoc?.city || 'Hyderabad',
+          zoneId: pLoc?.zoneId,
+          latitude: pLoc?.latitude || 17.43,
+          longitude: pLoc?.longitude || 78.41,
+        },
+        destination: {
+          address: searchCriteria.destination,
+          city: dLoc?.city || 'Hyderabad',
+          zoneId: dLoc?.zoneId,
+          latitude: dLoc?.latitude || 17.44,
+          longitude: dLoc?.longitude || 78.38,
+        },
+        pickupDate: searchCriteria.pickupDate,
+        pickupTime: searchCriteria.pickupTime,
+        distanceKm: routeMetrics.distanceKm,
+        estimatedDurationMin: routeMetrics.estimatedDurationMin,
+        passengerName: currentCustomer.name,
+        passengerPhone: currentCustomer.phone,
+        passengerEmail: currentCustomer.email,
+        fare: selectedOption.fareBreakdown,
+        paymentMethod,
+        paymentStatus: paymentMethod === 'Cash' ? 'Pending' : 'Successful',
+        bookingStatus: 'captain_assigned',
+      });
+
+      if (!res.ok || !res.data) {
+        setIsFindingCaptain(false);
+        setBookingError(res.error || 'Unable to connect with nearby captains right now.');
+        return;
+      }
+
+      navigate(`/track/${res.data.id}`);
+    }, 2350);
+
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      window.clearTimeout(t3);
+      window.clearTimeout(tRedirect);
+    };
+  }, [
+    isFindingCaptain,
+    locations,
+    searchCriteria.pickup,
+    searchCriteria.destination,
+    searchCriteria.passengerCount,
+    searchCriteria.pickupDate,
+    searchCriteria.pickupTime,
+    captains,
+    createBooking,
+    currentCustomer.id,
+    currentCustomer.name,
+    currentCustomer.phone,
+    currentCustomer.email,
+    selectedOption.vehicle.id,
+    selectedOption.fareBreakdown,
+    routeMetrics.distanceKm,
+    routeMetrics.estimatedDurationMin,
+    paymentMethod,
+    navigate,
+  ]);
 
   return (
     <CustomerLayout hideFooter>
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 pt-5 sm:pt-6 pb-32 sm:pb-36">
-        {/* Top Route Summary Card matching reference box */}
+      <div
+        className={`max-w-[1440px] mx-auto px-4 sm:px-8 pt-5 sm:pt-6 ${
+          showBookSheet || showPhoneAuth ? 'pb-72 sm:pb-80' : 'pb-28 sm:pb-32'
+        }`}
+      >
+        {/* Top Route Summary Card */}
         <div className="tatito-bento-card rounded-2xl border border-[#4EB3F8]/35 shadow-[0_18px_45px_-15px_rgba(4,28,54,0.75)] px-5 sm:px-8 py-3.5 sm:py-4">
           {isEditingRoute ? (
             <div className="space-y-4">
@@ -348,61 +500,179 @@ export const RidesPage: React.FC = () => {
           })}
         </div>
 
-        {/* Fixed Bottom Payment Selector & Full-Width Continue CTA */}
-        <div className="fixed bottom-0 left-0 right-0 z-30 bg-[#041C36]/95 backdrop-blur-xl border-t border-[#4EB3F8]/30 shadow-[0_-14px_36px_-12px_rgba(4,28,54,0.9)]">
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-2.5 sm:py-3 space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2.5">
+        {/* Fixed Bottom Continue Booking Bar (default state) */}
+        {!showPhoneAuth && !showBookSheet && (
+          <div className="fixed bottom-0 left-0 right-0 z-30 bg-[#041C36]/95 backdrop-blur-xl border-t border-[#4EB3F8]/30 shadow-[0_-14px_36px_-12px_rgba(4,28,54,0.9)]">
+            <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-3 sm:py-3.5">
               <button
                 type="button"
-                onClick={() => setShowPaymentPicker((v) => !v)}
-                className="inline-flex items-center gap-2.5 px-2.5 py-1 rounded-lg hover:bg-[#05294F]/75 border border-transparent hover:border-[#4EB3F8]/30 text-[16px] sm:text-[18px] font-medium text-[#FDFDFD] transition-colors"
+                onClick={handleContinueBooking}
+                className="w-full h-[46px] sm:h-[52px] rounded-xl bg-[#FDF0B1] hover:bg-[#fde68a] active:scale-[0.995] text-[#0B0B0B] text-[17px] sm:text-[19px] font-bold flex items-center justify-center shadow-[0_10px_28px_-10px_rgba(253,240,177,0.4)] transition-all cursor-pointer"
               >
-                <ActivePaymentIcon className="w-5 h-5 sm:w-6 sm:h-6 text-[#4EB3F8] shrink-0" />
-                <span>{activePayment.label}</span>
-                <ChevronDown
-                  className={`w-4 h-4 text-[#D0D1D3] transition-transform ${
-                    showPaymentPicker ? 'rotate-180' : ''
-                  }`}
-                />
+                Continue Booking
               </button>
+            </div>
+          </div>
+        )}
 
-              {showPaymentPicker && (
-                <div className="flex flex-wrap items-center gap-2">
-                  {PAYMENT_OPTIONS.map((option) => {
-                    const OptionIcon = option.icon;
-                    const active = option.method === paymentMethod;
-                    return (
-                      <button
-                        key={option.method}
-                        type="button"
-                        onClick={() => {
-                          setPaymentMethod(option.method);
-                          setShowPaymentPicker(false);
-                        }}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[14px] sm:text-[15px] font-medium border transition-colors ${
-                          active
-                            ? 'bg-[#036AB2] text-[#FDFDFD] border-[#4EB3F8]'
-                            : 'bg-[#05294F]/70 text-[#D0D1D3] border-[#4EB3F8]/25 hover:text-[#FDFDFD]'
-                        }`}
-                      >
-                        <OptionIcon className="w-4 h-4" />
-                        <span>{option.label}</span>
-                      </button>
-                    );
-                  })}
+        {/* Fixed Bottom Phone Verification Sheet (only when signed out) */}
+        <PhoneAuthModal
+          isOpen={showPhoneAuth}
+          onClose={() => setShowPhoneAuth(false)}
+          onVerified={() => {
+            setShowPhoneAuth(false);
+            openBookRideSheet();
+          }}
+        />
+
+        {/* Fixed Bottom Payment (UPI / Cash) & Finding Captain Loader Section */}
+        {showBookSheet && !showPhoneAuth && (
+          <div
+            className="fixed bottom-0 left-0 right-0 z-40 tatito-bento-card backdrop-blur-xl border-t border-[#4EB3F8]/40 shadow-[0_-20px_50px_-12px_rgba(4,28,54,0.95)]"
+            role="region"
+            aria-label={isFindingCaptain ? 'Finding nearby captain' : 'Payment and Book Ride'}
+          >
+            <div className="relative max-w-[1440px] mx-auto px-4 sm:px-8 py-4 sm:py-5 text-[#FDFDFD]">
+              {!isFindingCaptain ? (
+                <div className="space-y-3.5">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <SelectedIcon className="w-12 h-8 shrink-0" />
+                      <div className="min-w-0">
+                        <div className="text-[16px] sm:text-[18px] font-bold text-[#FDFDFD] truncate">
+                          {selectedOption.label} · ₹ {selectedOption.fareBreakdown.total}
+                        </div>
+                        <div className="text-xs sm:text-sm text-[#D0D1D3]">
+                          {routeMetrics.distanceKm} km · ~{routeMetrics.estimatedDurationMin} min
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowBookSheet(false)}
+                      aria-label="Close payment options"
+                      className="w-8 h-8 rounded-full bg-[#05294F]/80 hover:bg-[#036AB2] border border-[#4EB3F8]/30 text-[#D0D1D3] hover:text-[#FDFDFD] flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  {/* Two Payment Options: UPI and Cash */}
+                  <div
+                    className="grid grid-cols-2 gap-3"
+                    role="radiogroup"
+                    aria-label="Select payment option"
+                  >
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={paymentMethod === 'UPI'}
+                      onClick={() => setPaymentMethod('UPI')}
+                      className={`flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all cursor-pointer ${
+                        paymentMethod === 'UPI'
+                          ? 'bg-[#036AB2]/55 border-2 border-[#4EB3F8] text-[#FDFDFD] shadow-sm'
+                          : 'bg-[#05294F]/45 hover:bg-[#05294F]/70 border border-[#4EB3F8]/25 text-[#D0D1D3]'
+                      }`}
+                    >
+                      <span className="w-16 h-12 sm:w-20 sm:h-14 overflow-hidden flex items-center justify-center shrink-0">
+                        <img
+                          src="/assets/aistudio/upi-icon_9d28b8c6.png"
+                          alt="UPI"
+                          className="w-16 h-16 sm:w-20 sm:h-20 max-w-none object-contain scale-[1.05] brightness-[1.35]"
+                        />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-[15px] sm:text-[16px] font-bold text-[#FDFDFD]">
+                          UPI
+                        </div>
+                        <div className="text-xs text-[#D0D1D3]/85 truncate">
+                          GPay, PhonePe, Paytm
+                        </div>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={paymentMethod === 'Cash'}
+                      onClick={() => setPaymentMethod('Cash')}
+                      className={`flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all cursor-pointer ${
+                        paymentMethod === 'Cash'
+                          ? 'bg-[#036AB2]/55 border-2 border-[#4EB3F8] text-[#FDFDFD] shadow-sm'
+                          : 'bg-[#05294F]/45 hover:bg-[#05294F]/70 border border-[#4EB3F8]/25 text-[#D0D1D3]'
+                      }`}
+                    >
+                      <span className="w-16 h-12 sm:w-20 sm:h-14 overflow-hidden flex items-center justify-center shrink-0">
+                        <img
+                          src="/assets/aistudio/cash-payment_8e3618b8.png"
+                          alt="Cash"
+                          className="w-13 h-13 sm:w-16 sm:h-16 max-w-none object-contain"
+                        />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-[15px] sm:text-[16px] font-bold text-[#FDFDFD]">
+                          Cash
+                        </div>
+                        <div className="text-xs text-[#D0D1D3]/85 truncate">
+                          Pay after ride
+                        </div>
+                      </div>
+                    </button>
+                  </div>
+
+                  {bookingError && (
+                    <p className="text-sm font-medium text-[#FDF0B1]">{bookingError}</p>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={handleBookRide}
+                    className="w-full h-[46px] sm:h-[52px] rounded-xl bg-[#FDF0B1] hover:bg-[#fde68a] active:scale-[0.995] text-[#0B0B0B] text-[17px] sm:text-[19px] font-bold flex items-center justify-center shadow-[0_10px_28px_-10px_rgba(253,240,177,0.4)] transition-all cursor-pointer"
+                  >
+                    Book Ride
+                  </button>
+                </div>
+              ) : (
+                <div className="py-2 sm:py-3 flex flex-col items-center text-center space-y-4">
+                  <button
+                    type="button"
+                    onClick={() => setIsFindingCaptain(false)}
+                    aria-label="Cancel captain search"
+                    className="absolute top-4 right-4 sm:top-5 sm:right-8 w-8 h-8 rounded-full bg-[#05294F]/80 hover:bg-[#036AB2] border border-[#4EB3F8]/30 text-[#D0D1D3] hover:text-[#FDFDFD] flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+
+                  {/* Circular Scooter / Captain Illustration */}
+                  <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-2 border-[#4EB3F8]/45 shadow-lg">
+                    <FindingCaptainScooterSvg />
+                  </div>
+
+                  {/* Full-width Diagonal Striped Yellow Progress Loader */}
+                  <div
+                    className="w-full h-3.5 sm:h-4 rounded-full bg-[#D0D1D3]/35 overflow-hidden"
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={searchProgress}
+                    aria-label="Connecting with nearby captain"
+                  >
+                    <div
+                      className="h-full rounded-full tatito-striped-loader transition-[width] duration-500 ease-out"
+                      style={{ width: `${searchProgress}%` }}
+                    />
+                  </div>
+
+                  {/* Connecting Message */}
+                  <p className="text-[15px] sm:text-[17px] font-semibold text-[#FDFDFD] leading-snug">
+                    You deserve the best, connecting you with the best captain{' '}
+                    <span aria-hidden="true">💯</span>
+                  </p>
                 </div>
               )}
             </div>
-
-            <button
-              type="button"
-              onClick={handleContinueBooking}
-              className="w-full h-[44px] sm:h-[48px] rounded-xl bg-[#FDF0B1] hover:bg-[#fde68a] active:scale-[0.995] text-[#0B0B0B] text-[17px] sm:text-[19px] font-bold flex items-center justify-center shadow-[0_10px_28px_-10px_rgba(253,240,177,0.4)] transition-all cursor-pointer"
-            >
-              Continue Booking
-            </button>
           </div>
-        </div>
+        )}
       </div>
     </CustomerLayout>
   );

@@ -165,4 +165,24 @@
   }
 }
 
+@keyframes tatito-stripe-move {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 32px 0;
+  }
+}
 
+.tatito-striped-loader {
+  background-color: #facc15;
+  background-image: repeating-linear-gradient(
+    -55deg,
+    #facc15 0px,
+    #facc15 10px,
+    #ca8a04 10px,
+    #ca8a04 20px
+  );
+  background-size: 32px 32px;
+  animation: tatito-stripe-move 0.75s linear infinite;
+}
