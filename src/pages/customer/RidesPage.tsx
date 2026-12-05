@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeftRight,
   Banknote,
@@ -88,8 +88,13 @@ export const RidesPage: React.FC = () => {
     zones,
   } = useTatito();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const initialVehicleParam = searchParams.get('vehicle');
+  const defaultService = RIDE_SERVICE_OPTIONS.some((o) => o.id === initialVehicleParam)
+    ? (initialVehicleParam as string)
+    : 'bike';
 
-  const [selectedServiceId, setSelectedServiceId] = useState<string>('bike');
+  const [selectedServiceId, setSelectedServiceId] = useState<string>(defaultService);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('Cash');
   const [showPaymentPicker, setShowPaymentPicker] = useState(false);
   const [isEditingRoute, setIsEditingRoute] = useState(false);

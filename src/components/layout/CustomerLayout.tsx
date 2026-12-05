@@ -232,21 +232,13 @@ export const CustomerLayout: React.FC<{
       </div>
 
       {/* Main Sticky Header — Translucent glass flowing over the single unified gradient */}
-      <header className="sticky top-0 z-30 bg-[#05294F]/30 backdrop-blur-md border-b border-[#FDFDFD]/12">
+      <header className="sticky top-0 z-30 bg-[#05294F]/30 backdrop-blur-md border-b border-[#FDFDFD]/12 [transform:translateZ(0)] will-change-transform">
         <div className="max-w-[1640px] mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-3 xl:gap-5">
-          {/* Left: Stacked TATITO RIDE Brand Block */}
-          <Link to="/" className="flex items-center gap-3 shrink-0 group">
-            <span className="w-11 h-11 rounded-2xl bg-gradient-to-b from-[#4EB3F8] via-[#036AB2] to-[#05294F] border border-[#4EB3F8]/45 text-[#FDFDFD] font-display font-bold text-2xl flex items-center justify-center shadow-md group-hover:brightness-110 transition-all">
-              T
+          {/* Left: Tatito Orange Wordmark Badge */}
+          <Link to="/" aria-label={settings.platformName} className="inline-flex items-center shrink-0 group">
+            <span className="inline-flex items-center justify-center px-4 sm:px-5 h-11 sm:h-12 xl:h-[52px] rounded-[10px] bg-[#EB5C23] group-hover:brightness-105 text-[#FFFFFF] font-display font-bold text-[26px] sm:text-[30px] xl:text-[32px] tracking-[-0.03em] leading-none shadow-sm transition-all lowercase">
+              tatito
             </span>
-            <div className="flex flex-col leading-none">
-              <span className="font-display font-bold text-[19px] tracking-[-0.03em] text-[#FDFDFD]">
-                TATITO
-              </span>
-              <span className="font-display font-semibold text-[11px] tracking-[0.18em] text-[#FDF0B1] mt-0.5">
-                RIDE
-              </span>
-            </div>
           </Link>
 
           {/* Desktop Single-Row 7 Travel Mode Tabs + Auth */}
@@ -443,7 +435,7 @@ export const CustomerLayout: React.FC<{
             speed={50}
             speedOnHover={12}
             gap={44}
-            className="flex-1 min-w-0 [mask-image:linear-gradient(to_right,transparent,black_16px,black_calc(100%-16px),transparent)]"
+            className="flex-1 min-w-0 [contain:layout_style_paint] [transform:translateZ(0)] [mask-image:linear-gradient(to_right,transparent,black_16px,black_calc(100%-16px),transparent)]"
           >
             {tickerItems.map((item, idx) => (
               <Link
@@ -465,15 +457,14 @@ export const CustomerLayout: React.FC<{
 
       {/* Grounded Translucent Footer blending from the bottom deep navy gradient */}
       {!hideFooter && (
-      <footer className="bg-[#0B0B0B]/60 backdrop-blur-md text-[#D0D1D3] border-t border-[#4EB3F8]/18 mt-14">
+      <footer className="bg-[#0B0B0B]/60 backdrop-blur-md text-[#D0D1D3] border-t border-[#4EB3F8]/18 mt-14 [contain:layout_style]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           <div>
-            <div className="flex items-center gap-2 text-[#FDFDFD] font-display font-semibold text-lg">
-              <span className="w-7 h-7 rounded-md bg-gradient-to-b from-[#4EB3F8] via-[#036AB2] to-[#05294F] border border-[#4EB3F8]/40 text-[#FDFDFD] flex items-center justify-center font-bold">
-                T
+            <Link to="/" aria-label={settings.platformName} className="inline-flex items-center">
+              <span className="inline-flex items-center justify-center px-3.5 h-10 rounded-[9px] bg-[#EB5C23] text-[#FFFFFF] font-display font-bold text-[24px] tracking-[-0.03em] leading-none shadow-sm lowercase">
+                tatito
               </span>
-              {settings.platformName}
-            </div>
+            </Link>
             <p className="text-sm text-[#D0D1D3] mt-3 leading-relaxed">
               {cms.aboutSummary}
             </p>
