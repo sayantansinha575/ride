@@ -36,6 +36,8 @@ import {
   getNextCaptainAction,
 } from '../../services/bookingStateMachine';
 import { Booking, PaymentMethod } from '../../types/tatito';
+import upiIcon from '../../assets/images/upi-icon.png';
+import cashPaymentIcon from '../../assets/images/cash-payment.png';
 
 const DashboardNavStrip: React.FC<{ active: string }> = ({ active }) => {
   const links = [
@@ -1051,11 +1053,7 @@ export const TrackingPage: React.FC = () => {
 
           <div className="flex items-center gap-3 pt-1 border-t border-[#4EB3F8]/20">
             <img
-              src={
-                booking.paymentMethod === 'Cash'
-                  ? '/assets/aistudio/cash-payment_8e3618b8.png'
-                  : '/assets/aistudio/upi-icon_9d28b8c6.png'
-              }
+              src={booking.paymentMethod === 'Cash' ? cashPaymentIcon : upiIcon}
               alt={booking.paymentMethod}
               className={`w-10 h-7 object-contain shrink-0 ${
                 booking.paymentMethod === 'UPI' ? 'brightness-[1.35]' : ''

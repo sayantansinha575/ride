@@ -507,7 +507,7 @@ export const CustomerLayout: React.FC<{
             </div>
 
             <div className="pt-2 flex gap-2">
-              {session ? (
+              {session?.role === 'customer' ? (
                 <button
                   type="button"
                   onClick={() => {

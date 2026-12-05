@@ -13,6 +13,8 @@ import {
   RideCabPremiumSvg,
   RideCabXlSvg,
 } from '../../components/booking/RideVehicleIcons';
+import upiIcon from '../../assets/images/upi-icon.png';
+import cashPaymentIcon from '../../assets/images/cash-payment.png';
 
 interface RideServiceOption {
   id: string;
@@ -229,7 +231,7 @@ export const RidesPage: React.FC = () => {
     }
     setRouteError('');
 
-    if (!session) {
+    if (session?.role !== 'customer') {
       setShowPhoneAuth(true);
       return;
     }
@@ -576,7 +578,7 @@ export const RidesPage: React.FC = () => {
                     >
                       <span className="w-16 h-12 sm:w-20 sm:h-14 overflow-hidden flex items-center justify-center shrink-0">
                         <img
-                          src="/assets/aistudio/upi-icon_9d28b8c6.png"
+                          src={upiIcon}
                           alt="UPI"
                           className="w-16 h-16 sm:w-20 sm:h-20 max-w-none object-contain scale-[1.05] brightness-[1.35]"
                         />
@@ -604,7 +606,7 @@ export const RidesPage: React.FC = () => {
                     >
                       <span className="w-16 h-12 sm:w-20 sm:h-14 overflow-hidden flex items-center justify-center shrink-0">
                         <img
-                          src="/assets/aistudio/cash-payment_8e3618b8.png"
+                          src={cashPaymentIcon}
                           alt="Cash"
                           className="w-13 h-13 sm:w-16 sm:h-16 max-w-none object-contain"
                         />
